@@ -581,11 +581,11 @@
     panelBooking.hidden = !isBooking;
     panelContact.hidden = isBooking;
     if (titleEl) {
-      titleEl.textContent = isBooking ? "Book a Time" : "Send a Message";
+      titleEl.textContent = isBooking ? "Schedule a Performance" : "Send a Message";
     }
     if (toggleBtn) {
       toggleBtn.setAttribute("data-active-tab", activeFormMode);
-      toggleBtn.innerHTML = isBooking ? "Send a Message &rarr;" : "Book a Time &rarr;";
+      toggleBtn.innerHTML = isBooking ? "Send a Message &rarr;" : "Schedule a Performance &rarr;";
     }
     if (confirm) confirm.hidden = true;
   }
