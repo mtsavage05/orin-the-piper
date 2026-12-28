@@ -834,6 +834,15 @@
     });
   }
 
+  // ---------- Initial Hash Scroll (after dynamic content renders) ----------
+  function scrollToInitialHash() {
+    const hash = window.location.hash;
+    if (!hash || hash === "#") return;
+    const target = document.getElementById(hash.slice(1));
+    if (!target) return;
+    target.scrollIntoView({ behavior: "instant", block: "start" });
+  }
+
   // ---------- Init ----------
   bindThemeToggle();
   bindTextContent();
@@ -847,4 +856,9 @@
   bindModals();
   bindForms();
   bindHeader();
+
+  if (window.location.hash) {
+    requestAnimationFrame(scrollToInitialHash);
+    window.addEventListener("load", scrollToInitialHash, { once: true });
+  }
 })();

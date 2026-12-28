@@ -1199,6 +1199,7 @@ textarea:focus-visible {
 
 /* Form Card */
 .book-form-card {
+  scroll-margin-top: calc(var(--header-h) + 16px);
   padding: clamp(1.4rem, 3vw, 2.2rem);
   border-radius: var(--radius-lg);
   background: var(--argent);
