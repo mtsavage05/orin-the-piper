@@ -231,7 +231,7 @@ window.SITE_CONFIG = {
    *     Update `$toEmail` inside contact.php with Orin's email address.
    */
   notifications: {
-    mode: "mailto", // "mailto" | "demo" | "formspree" | "web3forms" | "php"
+    mode: "demo", // "demo" | "web3forms" | "formspree" | "php" | "mailto"
     endpoint: "", // Used for "formspree" (e.g. "https://formspree.io/f/xxxxxxxx")
     accessKey: "", // Used for "web3forms"
     phpEndpoint: "contact.php", // Used for "php"
