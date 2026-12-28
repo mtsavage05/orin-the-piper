@@ -323,7 +323,10 @@
               <h3 id="confirm-title">Request Received</h3>
               <p id="confirm-message"></p>
               <div class="confirm-preview" id="confirm-preview" hidden></div>
-              <button type="button" class="btn btn-secondary" id="confirm-reset">Send Another Request</button>
+              <div class="confirm-actions" style="display:flex;flex-wrap:wrap;gap:0.75rem;justify-content:center;margin-top:0.5rem;">
+                <a class="btn btn-primary" id="confirm-mailto-link" href="#" hidden>Open Email App</a>
+                <button type="button" class="btn btn-secondary" id="confirm-reset">Send Another Request</button>
+              </div>
             </div>
           </div>
         </div>

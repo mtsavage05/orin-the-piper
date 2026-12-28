@@ -498,7 +498,12 @@
     if (statusBox) {
       if (mode === "demo") {
         statusBox.innerHTML = `
-          <strong>Preview / Demo Mode Active:</strong> Forms validate and save locally in your browser so you can test everything before launch. To send real email notifications to Orin, switch <code>notifications.mode</code> in <code>js/config.js</code> to <code>"formspree"</code>, <code>"web3forms"</code>, or <code>"php"</code>.
+          <strong>Preview / Demo Mode Active:</strong> Forms validate and save locally in your browser so you can test everything before launch. To send real email notifications to Orin, switch <code>notifications.mode</code> in <code>js/config.js</code> to <code>"mailto"</code>, <code>"formspree"</code>, <code>"web3forms"</code>, or <code>"php"</code>.
+        `;
+      } else if (mode === "mailto") {
+        const to = (config.notifications && config.notifications.recipientLabel) || c.email;
+        statusBox.innerHTML = `
+          <strong>Direct Email:</strong> Submitting this form opens your email app addressed to <strong>${escapeHtml(to)}</strong> with your details filled in — just click <strong>Send</strong>.
         `;
       } else {
         statusBox.innerHTML = `
@@ -642,8 +647,44 @@
     return lines.join("\n");
   }
 
+  function buildMailtoUrl(payload) {
+    const to =
+      ((config.notifications && config.notifications.recipientLabel) || (config.contact && config.contact.email) || "").trim();
+    const subject =
+      payload.type === "booking"
+        ? `Booking Request — ${payload.eventType} (${payload.eventDate})`
+        : `Website Message — ${payload.subject}`;
+    const bodyLines = [`Name: ${payload.name}`, `Email: ${payload.email}`];
+    if (payload.phone) bodyLines.push(`Phone: ${payload.phone}`);
+    if (payload.type === "booking") {
+      bodyLines.push(`Event Type: ${payload.eventType}`);
+      bodyLines.push(`Date: ${payload.eventDate}`);
+      bodyLines.push(`Start Time: ${payload.eventTime}`);
+      if (payload.duration) bodyLines.push(`Duration: ${payload.duration}`);
+      bodyLines.push(`Venue / City: ${payload.location}`);
+      if (payload.notes) {
+        bodyLines.push("");
+        bodyLines.push(`Details & Song Requests:\n${payload.notes}`);
+      }
+    } else {
+      bodyLines.push("");
+      bodyLines.push(payload.message);
+    }
+    return `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join("\n"))}`;
+  }
+
   async function deliverSubmission(payload) {
     const notif = config.notifications || { mode: "demo" };
+
+    if (notif.mode === "mailto") {
+      const to = ((notif.recipientLabel || (config.contact && config.contact.email)) || "").trim();
+      if (!to || !to.includes("@")) {
+        throw new Error("Recipient email is missing in js/config.js.");
+      }
+      const mailtoUrl = buildMailtoUrl(payload);
+      window.location.href = mailtoUrl;
+      return { ok: true, mode: "mailto", mailtoUrl };
+    }
 
     if (notif.mode === "demo") {
       saveDemoRequest(payload);
@@ -709,22 +750,38 @@
     throw new Error(`Unknown notifications.mode: ${notif.mode}`);
   }
 
-  function showConfirmation(payload, mode) {
+  function showConfirmation(payload, mode, mailtoUrl) {
     $("panel-booking").hidden = true;
     $("panel-contact").hidden = true;
     const confirm = $("form-confirmation");
     const title = $("confirm-title");
     const msg = $("confirm-message");
     const preview = $("confirm-preview");
+    const mailtoLink = $("confirm-mailto-link");
 
-    title.textContent = payload.type === "booking" ? "Booking Request Sent" : "Message Sent";
+    if (mailtoLink) {
+      if (mode === "mailto" && mailtoUrl) {
+        mailtoLink.href = mailtoUrl;
+        mailtoLink.hidden = false;
+      } else {
+        mailtoLink.hidden = true;
+      }
+    }
 
-    if (mode === "demo") {
+    if (mode === "mailto") {
+      title.textContent = "Almost Done — Send Your Email";
+      msg.textContent =
+        "Your email app should open with everything filled in — just click Send. If it didn't open automatically, use the button below or copy the message into your email app.";
+      preview.textContent = formatNotificationPreview(payload);
+      preview.hidden = false;
+    } else if (mode === "demo") {
+      title.textContent = payload.type === "booking" ? "Booking Request Sent" : "Message Sent";
       msg.textContent =
         "Demo mode saved this request locally in your browser. Below is the exact notification Orin will receive once email notifications are connected.";
       preview.textContent = formatNotificationPreview(payload);
       preview.hidden = false;
     } else {
+      title.textContent = payload.type === "booking" ? "Booking Request Sent" : "Message Sent";
       msg.textContent = `Thank you, ${payload.name}! Orin has been notified and will reply to ${payload.email} shortly.`;
       preview.hidden = true;
     }
@@ -811,7 +868,7 @@
       btn.textContent = "Sending Request…";
       try {
         const result = await deliverSubmission(payload);
-        showConfirmation(payload, result.mode);
+        showConfirmation(payload, result.mode, result.mailtoUrl);
       } catch (err) {
         showError(errEl, err.message || "Something went wrong sending your request.");
       } finally {
@@ -851,7 +908,7 @@
       btn.textContent = "Sending Message…";
       try {
         const result = await deliverSubmission(payload);
-        showConfirmation(payload, result.mode);
+        showConfirmation(payload, result.mode, result.mailtoUrl);
       } catch (err) {
         showError(errEl, err.message || "Something went wrong sending your message.");
       } finally {
