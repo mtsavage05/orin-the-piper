@@ -473,6 +473,11 @@
         ? `<a href="mailto:${escapeHtml(c.email)}">${escapeHtml(c.email)}</a>`
         : escapeHtml(c.email || "Coming soon");
 
+      const phoneDigits = String(c.phone || "").replace(/\D/g, "");
+      const phoneLink = phoneDigits.length >= 7
+        ? `<a href="tel:${phoneDigits.length === 10 ? "+1" : ""}${phoneDigits}">${escapeHtml(c.phone)}</a>`
+        : escapeHtml(c.phone || "Coming soon");
+
       card.innerHTML = `
         <div class="contact-row">
           <span class="contact-label">Email</span>
@@ -480,7 +485,7 @@
         </div>
         <div class="contact-row">
           <span class="contact-label">Phone</span>
-          <span class="contact-value">${escapeHtml(c.phone || "Coming soon")}</span>
+          <span class="contact-value">${phoneLink}</span>
         </div>
         <div class="contact-row">
           <span class="contact-label">Service Area</span>

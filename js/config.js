@@ -203,8 +203,8 @@ window.SITE_CONFIG = {
   },
 
   contact: {
-    email: "Coming soon", // Replace with Orin's real email once set up
-    phone: "Coming soon", // Replace with Orin's real phone once set up
+    email: "Coming soon", // Confirm whether booking@orinthepiper.com is still active
+    phone: "(620) 238-2324",
     location: "Based in Monmouth, IL · Western IL & Eastern IA",
     travelNote: "Serving western Illinois, eastern Iowa, and surrounding areas — travel further out available upon request.",
   },
