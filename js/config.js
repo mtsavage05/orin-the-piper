@@ -27,9 +27,9 @@ window.SITE_CONFIG = {
 
   aboutHeading: "Tradition, Presence, and Attention to Detail",
   aboutLead:
-    "Orin Weiss is a longtime Highland bagpiper originally from Girard, Kansas, now a music education major at Monmouth College (Class of ’29), pipe major (captain) of the Monmouth College Pipe Band, and a proud member of Phi Delta Theta performing across western Illinois, eastern Iowa, and surrounding areas.",
+    "Full biography coming soon.",
   aboutBody:
-    "A Grade 2/3 solo competitor with the Midwest Pipe Band Association, Orin previously studied under world-champion piper and Monmouth College alumnus Zephan Knichel (’14) and was mentored by fellow Phi Delta Theta brother Anthony St. Clair (’11). Whether leading a wedding processional, honoring a loved one with Amazing Grace, or greeting guests at a formal gathering, every performance is coordinated carefully with your family, venue, or event planner.",
+    "Check back shortly to read more about Orin’s piping background, training, and performance experience. In the meantime, browse the occasions he performs for or head to the booking page to estimate your rate.",
 
   aboutMeta: [
     { label: "Service Area", value: "Western IL, Eastern IA & Beyond" },
