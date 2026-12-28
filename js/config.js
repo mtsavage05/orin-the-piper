@@ -163,54 +163,44 @@ window.SITE_CONFIG = {
     },
   ],
 
-  // Distance-based rates — clarifying questions answered upon contact.
+  // Interactive rate estimator — $250 base (includes 0–30 min travel from
+  // Monmouth, IL and 0–30 min performance), then +$25 per additional 15 min
+  // for both travel time and performance length.
   ratesDisclaimer:
-    "Performance rates are based on travel time from Monmouth, IL. Any clarifying questions will be answered upon contact.",
+    "Rates start at $250 (includes up to 30 minutes of travel from Monmouth, IL and up to 30 minutes of performance). Any clarifying questions will be answered upon contact.",
   ratesFootnote:
-    "Travel beyond 45 minutes from Monmouth, IL adds $15 for each additional 15-minute increment (for example, 46–60 min is $290, 61–75 min is $305). Submit a booking request or send a message — clarifying questions will be answered upon contact.",
+    "For both travel time and performance length, each additional 15-minute increment beyond 30 minutes adds $25 (for example, 31–45 min is +$25, 46–60 min is +$50, 61–75 min is +$75). Clarifying questions will be answered upon contact.",
 
-  rates: [
-    {
-      id: "local",
-      name: "0–30 Minutes Away",
-      summary: "For events within 30 minutes of Monmouth, IL.",
-      price: "$250",
-      unit: "Travel within 0–30 min of Monmouth, IL",
-      featured: true,
-      badge: "Local Rate",
-      features: [
-        "Travel within 0–30 min of Monmouth, IL",
-        "Formal Highland Dress",
-        "Coordinate arrival & tune requests in advance",
-      ],
-    },
-    {
-      id: "midrange",
-      name: "31–45 Minutes Away",
-      summary: "For events 31 to 45 minutes from Monmouth, IL.",
-      price: "$275",
-      unit: "Travel 31–45 min from Monmouth, IL",
-      featured: false,
-      features: [
-        "Travel 31–45 min from Monmouth, IL",
-        "Formal Highland Dress",
-        "Coordinate arrival & tune requests in advance",
-      ],
-    },
-    {
-      id: "extended",
-      name: "46+ Minutes Away",
-      summary: "For venues more than 45 minutes from Monmouth, IL.",
-      price: "$290+",
-      unit: "+$15 for each additional 15 min past 45 min",
-      featured: false,
-      features: [
-        "46–60 min: $290 · 61–75 min: $305 (+$15 / 15 min)",
-        "Formal Highland Dress",
-        "Coordinate arrival & tune requests in advance",
-      ],
-    },
-  ],
+  rateCalculator: {
+    basePrice: 250,
+    travelOptions: [
+      { label: "0–30 minutes", extra: 0 },
+      { label: "31–45 minutes", extra: 25 },
+      { label: "46–60 minutes", extra: 50 },
+      { label: "61–75 minutes", extra: 75 },
+      { label: "76–90 minutes", extra: 100 },
+      { label: "91–105 minutes", extra: 125 },
+      { label: "106–120 minutes", extra: 150 },
+      { label: "Over 2 hours (contact for quote)", extra: null },
+    ],
+    durationOptions: [
+      { label: "0–30 minutes", extra: 0 },
+      { label: "31–45 minutes", extra: 25 },
+      { label: "46–60 minutes", extra: 50 },
+      { label: "61–75 minutes", extra: 75 },
+      { label: "76–90 minutes", extra: 100 },
+      { label: "91–105 minutes", extra: 125 },
+      { label: "106–120 minutes", extra: 150 },
+      { label: "Over 2 hours (contact for quote)", extra: null },
+    ],
+    breakdown: [
+      { label: "Base rate (0–30 min travel & 0–30 min performance)", value: "$250" },
+      { label: "31–45 minutes (travel or performance)", value: "+$25" },
+      { label: "46–60 minutes (travel or performance)", value: "+$50" },
+      { label: "Each additional 15 min past 60 min (travel or performance)", value: "+$25" },
+      { label: "Included with every performance", value: "Formal Highland Dress & tune coordination" },
+    ],
+  },
 
   contact: {
     email: "orin@orinthepiper.com", // Replace with Orin's real email once set up

@@ -990,108 +990,166 @@ textarea:focus-visible {
   color: var(--ink-muted);
 }
 
-/* Rates */
-.rates-grid {
+/* Rate Estimator */
+.rate-estimator {
+  max-width: 920px;
+  margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.4rem;
-  align-items: stretch;
+  gap: 1.5rem;
 }
 
-.rates-grid.is-single {
-  grid-template-columns: minmax(0, 520px);
+.estimator-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  background: var(--argent);
+  border: 1px solid var(--argent-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.estimator-controls {
+  padding: clamp(1.5rem, 3.5vw, 2.4rem);
+  display: grid;
+  gap: 1.15rem;
+  align-content: center;
+}
+
+.estimator-heading {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.85rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--azure-midnight);
+}
+
+.estimator-sub {
+  margin: -0.5rem 0 0.25rem;
+  font-size: 0.94rem;
+  color: var(--ink-muted);
+}
+
+.estimator-result {
+  padding: clamp(1.5rem, 3.5vw, 2.4rem);
+  background: var(--azure-tint);
+  border-left: 1px solid var(--azure-tint-strong);
+  display: flex;
+  flex-direction: column;
   justify-content: center;
 }
 
-.rate-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: 2rem 1.75rem;
-  border-radius: var(--radius-lg);
-  background: var(--argent);
-  border: 1px solid var(--argent-line);
-  box-shadow: var(--shadow-sm);
-}
-
-.rate-card.is-featured {
-  border-color: var(--azure);
-  border-width: 2px;
-  box-shadow: var(--shadow-md);
-}
-
-.rate-badge {
-  position: absolute;
-  top: -13px;
-  left: 1.75rem;
-  background: var(--azure);
-  color: var(--argent);
-  font-size: 0.72rem;
+.estimator-label {
+  font-size: 0.74rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  padding: 0.28rem 0.75rem;
-  border-radius: 999px;
+  color: var(--azure);
 }
 
-.rate-name {
-  margin: 0 0 0.4rem;
+.estimator-total {
+  margin-top: 0.25rem;
   font-family: var(--font-serif);
-  font-size: 1.75rem;
+  font-size: clamp(2.5rem, 4.5vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--azure-midnight);
+}
+
+.estimator-note {
+  margin: 0.45rem 0 1.25rem;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+.estimator-breakdown {
+  margin: 0 0 1.35rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--azure-tint-strong);
+  border-bottom: 1px solid var(--azure-tint-strong);
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.estimator-breakdown > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.estimator-breakdown dt {
+  color: var(--ink-muted);
+}
+
+.estimator-breakdown dd {
+  margin: 0;
   font-weight: 600;
   color: var(--azure-midnight);
 }
 
-.rate-summary {
-  margin: 0 0 1.25rem;
-  font-size: 0.92rem;
-  color: var(--ink-muted);
+.rate-schedule {
+  padding: clamp(1.25rem, 3vw, 1.85rem) clamp(1.25rem, 3vw, 2.2rem);
+  background: var(--argent);
+  border: 1px solid var(--argent-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 
-.rate-price-wrap {
-  padding: 1rem 0;
-  margin-bottom: 1.25rem;
-  border-top: 1px solid var(--argent-line);
-  border-bottom: 1px solid var(--argent-line);
-}
-
-.rate-price {
+.rate-schedule-title {
+  margin: 0 0 0.85rem;
   font-family: var(--font-serif);
-  font-size: 2.65rem;
-  font-weight: 700;
-  line-height: 1;
+  font-size: 1.45rem;
+  font-weight: 600;
   color: var(--azure-midnight);
 }
 
-.rate-unit {
-  display: block;
-  margin-top: 0.35rem;
-  font-size: 0.84rem;
-  color: var(--ink-muted);
-}
-
-.rate-features {
-  list-style: none;
-  margin: 0 0 1.75rem;
-  padding: 0;
+.rate-schedule-list {
+  margin: 0;
   display: grid;
-  gap: 0.65rem;
-  font-size: 0.92rem;
-  color: var(--ink);
-  flex: 1;
 }
 
-.rate-features li {
+.rate-schedule-row {
   display: flex;
-  gap: 0.6rem;
-  align-items: flex-start;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--argent-line);
+  font-size: 0.93rem;
 }
 
-.rate-features li::before {
-  content: "✓";
-  color: var(--azure);
-  font-weight: 700;
-  flex-shrink: 0;
+.rate-schedule-row dt {
+  color: var(--ink);
+}
+
+.rate-schedule-row dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--azure-midnight);
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .estimator-card {
+    grid-template-columns: 1fr;
+  }
+
+  .estimator-result {
+    border-left: 0;
+    border-top: 1px solid var(--azure-tint-strong);
+  }
+
+  .rate-schedule-row {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .rate-schedule-row dd {
+    text-align: left;
+    white-space: normal;
+  }
 }
 
 .rates-footnote {
@@ -1571,8 +1629,7 @@ textarea:focus-visible {
   .gallery-grid,
   .videos-grid,
   .video-featured-grid,
-  .preview-grid,
-  .rates-grid {
+  .preview-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -1629,7 +1686,6 @@ textarea:focus-visible {
   .videos-grid,
   .video-featured-grid,
   .preview-grid,
-  .rates-grid,
   .form-row,
   .form-row-3 {
     grid-template-columns: 1fr;
@@ -1755,8 +1811,11 @@ textarea:focus-visible {
 [data-theme="dark"] .occasion-card h3,
 [data-theme="dark"] .preview-card h3,
 [data-theme="dark"] .video-body h3,
-[data-theme="dark"] .rate-name,
-[data-theme="dark"] .rate-price,
+[data-theme="dark"] .estimator-heading,
+[data-theme="dark"] .estimator-total,
+[data-theme="dark"] .estimator-breakdown dd,
+[data-theme="dark"] .rate-schedule-title,
+[data-theme="dark"] .rate-schedule-row dd,
 [data-theme="dark"] .meta-pill-value,
 [data-theme="dark"] .contact-value,
 [data-theme="dark"] .form-mode-heading,
@@ -1776,7 +1835,8 @@ textarea:focus-visible {
 [data-theme="dark"] .preview-card,
 [data-theme="dark"] .gallery-item,
 [data-theme="dark"] .video-card,
-[data-theme="dark"] .rate-card,
+[data-theme="dark"] .estimator-card,
+[data-theme="dark"] .rate-schedule,
 [data-theme="dark"] .contact-card,
 [data-theme="dark"] .book-form-card,
 [data-theme="dark"] .demo-inbox,
@@ -1785,8 +1845,13 @@ textarea:focus-visible {
   border-color: var(--argent-line);
 }
 
-[data-theme="dark"] .rate-card.is-featured {
-  border-color: var(--azure);
+[data-theme="dark"] .estimator-result {
+  background: #132c44;
+  border-color: var(--azure-tint-strong);
+}
+
+[data-theme="dark"] .estimator-label {
+  color: #5cb6f8;
 }
 
 [data-theme="dark"] .demo-inbox-item,
@@ -1896,7 +1961,8 @@ textarea:focus-visible {
   border-color: rgba(253, 162, 155, 0.35);
 }
 
-[data-theme="dark"] .rate-price-wrap,
+[data-theme="dark"] .estimator-breakdown,
+[data-theme="dark"] .rate-schedule-row,
 [data-theme="dark"] .form-switch-bar {
   border-color: var(--argent-line);
 }

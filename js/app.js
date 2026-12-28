@@ -335,48 +335,125 @@
     document.body.style.overflow = "hidden";
   }
 
-  // ---------- Rates ----------
+  // ---------- Rate Estimator ----------
   function renderRates() {
-    const grid = $("rates-grid");
-    if (!Array.isArray(config.rates) || !grid) return;
+    const container = $("rate-estimator");
+    const calc = config.rateCalculator;
+    if (!container || !calc) return;
 
-    grid.classList.toggle("is-single", config.rates.length === 1);
-    grid.innerHTML = config.rates
-      .map(
-        (rate) => `
-          <article class="rate-card ${rate.featured ? "is-featured" : ""}">
-            ${rate.badge ? `<span class="rate-badge">${escapeHtml(rate.badge)}</span>` : ""}
-            <h3 class="rate-name">${escapeHtml(rate.name)}</h3>
-            <p class="rate-summary">${escapeHtml(rate.summary)}</p>
-            <div class="rate-price-wrap">
-              <span class="rate-price">${escapeHtml(rate.price)}</span>
-              <span class="rate-unit">${escapeHtml(rate.unit || "")}</span>
-            </div>
-            <ul class="rate-features">
-              ${(rate.features || []).map((f) => `<li>${escapeHtml(f)}</li>`).join("")}
-            </ul>
-            <button
-              type="button"
-              class="btn ${rate.featured ? "btn-primary" : "btn-secondary"} btn-block"
-              data-select-package="${escapeHtml(rate.name)}"
-            >
-              Request This Rate
-            </button>
-          </article>
-        `
-      )
-      .join("");
+    const travelOptions = Array.isArray(calc.travelOptions) ? calc.travelOptions : [];
+    const durationOptions = Array.isArray(calc.durationOptions) ? calc.durationOptions : [];
+    const breakdown = Array.isArray(calc.breakdown) ? calc.breakdown : [];
+    const basePrice = Number(calc.basePrice) || 250;
 
-    grid.querySelectorAll("[data-select-package]").forEach((btn) => {
-      btn.addEventListener("click", () => {
+    container.innerHTML = `
+      <div class="estimator-card">
+        <div class="estimator-controls">
+          <h3 class="estimator-heading">Calculate Your Estimate</h3>
+          <p class="estimator-sub">Select your estimated drive time from Monmouth, IL and how long Orin will perform.</p>
+
+          <div class="field">
+            <label for="calc-travel">Travel Time (from Monmouth, IL)</label>
+            <select id="calc-travel">
+              ${travelOptions
+                .map((opt, idx) => `<option value="${idx}">${escapeHtml(opt.label)}</option>`)
+                .join("")}
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="calc-duration">Performance Length</label>
+            <select id="calc-duration">
+              ${durationOptions
+                .map((opt, idx) => `<option value="${idx}">${escapeHtml(opt.label)}</option>`)
+                .join("")}
+            </select>
+          </div>
+        </div>
+
+        <div class="estimator-result">
+          <span class="estimator-label">Estimated Total</span>
+          <div class="estimator-total" id="calc-total">$${basePrice}</div>
+          <p class="estimator-note" id="calc-note">Includes 0–30 min travel &amp; 0–30 min performance.</p>
+
+          <dl class="estimator-breakdown" id="calc-breakdown">
+            <div><dt>Base rate</dt><dd>$${basePrice}</dd></div>
+            <div><dt>Additional travel</dt><dd id="calc-travel-fee">$0</dd></div>
+            <div><dt>Additional performance time</dt><dd id="calc-duration-fee">$0</dd></div>
+          </dl>
+
+          <button type="button" class="btn btn-primary btn-block" id="calc-book-btn">
+            Schedule a Performance
+          </button>
+        </div>
+      </div>
+
+      ${
+        breakdown.length
+          ? `
+        <div class="rate-schedule">
+          <h3 class="rate-schedule-title">Rate Breakdown</h3>
+          <dl class="rate-schedule-list">
+            ${breakdown
+              .map(
+                (row) => `
+                <div class="rate-schedule-row">
+                  <dt>${escapeHtml(row.label)}</dt>
+                  <dd>${escapeHtml(row.value)}</dd>
+                </div>
+              `
+              )
+              .join("")}
+          </dl>
+        </div>
+      `
+          : ""
+      }
+    `;
+
+    const travelSelect = $("calc-travel");
+    const durationSelect = $("calc-duration");
+    const totalEl = $("calc-total");
+    const noteEl = $("calc-note");
+    const travelFeeEl = $("calc-travel-fee");
+    const durationFeeEl = $("calc-duration-fee");
+    const bookBtn = $("calc-book-btn");
+
+    function updateEstimate() {
+      const tOpt = travelOptions[Number(travelSelect.value)] || { extra: 0 };
+      const dOpt = durationOptions[Number(durationSelect.value)] || { extra: 0 };
+
+      if (tOpt.extra === null || dOpt.extra === null) {
+        totalEl.textContent = "Custom Quote";
+        noteEl.textContent = "For travel or performances over 2 hours, reach out below for an exact quote.";
+        travelFeeEl.textContent = tOpt.extra === null ? "Custom" : tOpt.extra === 0 ? "$0" : `+$${tOpt.extra}`;
+        durationFeeEl.textContent = dOpt.extra === null ? "Custom" : dOpt.extra === 0 ? "$0" : `+$${dOpt.extra}`;
+        return;
+      }
+
+      const total = basePrice + tOpt.extra + dOpt.extra;
+      totalEl.textContent = `$${total}`;
+      noteEl.textContent = "Estimate only — clarifying questions will be answered upon contact.";
+      travelFeeEl.textContent = tOpt.extra === 0 ? "$0" : `+$${tOpt.extra}`;
+      durationFeeEl.textContent = dOpt.extra === 0 ? "$0" : `+$${dOpt.extra}`;
+    }
+
+    if (travelSelect && durationSelect) {
+      travelSelect.addEventListener("change", updateEstimate);
+      durationSelect.addEventListener("change", updateEstimate);
+      updateEstimate();
+    }
+
+    if (bookBtn) {
+      bookBtn.addEventListener("click", () => {
         switchTab("booking");
         resetFormVisibility();
-        const bookSection = $("book");
-        if (bookSection) bookSection.scrollIntoView({ behavior: "smooth" });
+        const bookForm = $("book-form");
+        if (bookForm) bookForm.scrollIntoView({ behavior: "smooth" });
         const nameInput = $("book-name");
         if (nameInput) setTimeout(() => nameInput.focus(), 450);
       });
-    });
+    }
   }
 
   // ---------- Contact Info & Notification Status ----------
