@@ -163,26 +163,51 @@ window.SITE_CONFIG = {
     },
   ],
 
-  // Simple starting rate — exact pricing confirmed upon contact.
+  // Distance-based rates — clarifying questions answered upon contact.
   ratesDisclaimer:
-    "Rates start as low as $250. Exact pricing depends on travel distance from Monmouth, IL and will be confirmed upon contact.",
+    "Performance rates are based on travel time from Monmouth, IL. Any clarifying questions will be answered upon contact.",
   ratesFootnote:
-    "Submit a booking request or send a message with your venue and date for an exact quote.",
+    "Travel beyond 45 minutes from Monmouth, IL adds $15 for each additional 15-minute increment (for example, 46–60 min is $290, 61–75 min is $305). Submit a booking request or send a message — clarifying questions will be answered upon contact.",
 
   rates: [
     {
-      id: "standard",
-      name: "Performance Rate",
-      summary: "Highland piping for weddings, memorials, graduations, and special events.",
+      id: "local",
+      name: "0–30 Minutes Away",
+      summary: "For events within 30 minutes of Monmouth, IL.",
       price: "$250",
-      unit: "As low as $250 · exact quote provided upon contact",
+      unit: "Travel within 0–30 min of Monmouth, IL",
       featured: true,
-      badge: "Starting Rate",
+      badge: "Local Rate",
       features: [
-        "As low as $250 near Monmouth, IL",
+        "Travel within 0–30 min of Monmouth, IL",
         "Formal Highland Dress",
-        "Exact pricing confirmed based on travel distance",
-        "Coordination for timing & tune requests",
+        "Coordinate arrival & tune requests in advance",
+      ],
+    },
+    {
+      id: "midrange",
+      name: "31–45 Minutes Away",
+      summary: "For events 31 to 45 minutes from Monmouth, IL.",
+      price: "$275",
+      unit: "Travel 31–45 min from Monmouth, IL",
+      featured: false,
+      features: [
+        "Travel 31–45 min from Monmouth, IL",
+        "Formal Highland Dress",
+        "Coordinate arrival & tune requests in advance",
+      ],
+    },
+    {
+      id: "extended",
+      name: "46+ Minutes Away",
+      summary: "For venues more than 45 minutes from Monmouth, IL.",
+      price: "$290+",
+      unit: "+$15 for each additional 15 min past 45 min",
+      featured: false,
+      features: [
+        "46–60 min: $290 · 61–75 min: $305 (+$15 / 15 min)",
+        "Formal Highland Dress",
+        "Coordinate arrival & tune requests in advance",
       ],
     },
   ],

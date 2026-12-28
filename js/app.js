@@ -360,7 +360,7 @@
               class="btn ${rate.featured ? "btn-primary" : "btn-secondary"} btn-block"
               data-select-package="${escapeHtml(rate.name)}"
             >
-              Request a Quote
+              Request This Rate
             </button>
           </article>
         `
