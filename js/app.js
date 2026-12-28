@@ -446,6 +446,14 @@
 
     if (bookBtn) {
       bookBtn.addEventListener("click", () => {
+        const selectedDuration = durationOptions[Number(durationSelect && durationSelect.value)];
+        const durationInput = $("book-duration");
+        if (durationInput && selectedDuration) {
+          const targetVal = selectedDuration.extra === null ? "Other" : selectedDuration.label;
+          if ([...durationInput.options].some((o) => o.value === targetVal)) {
+            durationInput.value = targetVal;
+          }
+        }
         switchTab("booking");
         resetFormVisibility();
         const bookForm = $("book-form");

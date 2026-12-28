@@ -8,7 +8,7 @@
 
 window.SITE_CONFIG = {
   brandName: "Orin the Piper",
-  tagline: "Phi Delt Piper",
+  tagline: "Pipe Major · Highland Bagpiper",
   domain: "orinthepiper.com",
   serviceAreaLabel: "Available for Bookings · Western Illinois & Eastern Iowa",
 
