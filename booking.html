@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Booking &amp; Rates | Orin the Piper</title>
+  <meta
+    name="description"
+    content="View packages and rates for Orin the Piper, request a booking date, or send a message about availability and custom song requests."
+  />
+  <meta property="og:title" content="Booking & Rates | Orin the Piper" />
+  <meta
+    property="og:description"
+    content="Transparent rates and easy booking requests for weddings, memorials, graduations, and events."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://orinthepiper.com/booking.html" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("orin_the_piper_theme");
+      var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = savedTheme === "dark" || (!savedTheme && prefersDark) ? "dark" : "light";
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230077C8'/%3E%3Cpath d='M32 10 L50 32 L32 54 L14 32 Z' fill='none' stroke='%23FFFFFF' stroke-width='3'/%3E%3Ctext x='32' y='39' font-family='Georgia,serif' font-size='22' font-weight='bold' text-anchor='middle' fill='%23FFFFFF'%3EO%3C/text%3E%3C/svg%3E"
+  />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- Header -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="Orin the Piper Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="36" height="36" fill="none">
+            <rect x="1.5" y="1.5" width="37" height="37" rx="8" stroke="currentColor" stroke-width="1.5" />
+            <path d="M20 7 L31 20 L20 33 L9 20 Z" stroke="currentColor" stroke-width="1.25" opacity="0.75" />
+            <text x="20" y="25" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="16" font-weight="700" fill="currentColor">O</text>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name" data-bind="brandName">Orin the Piper</span>
+          <span class="brand-sub" data-bind="tagline">Highland Bagpiper</span>
+        </span>
+      </a>
+
+      <div class="header-controls">
+        <button
+          class="theme-toggle"
+          id="theme-toggle"
+          type="button"
+          aria-label="Switch to dark mode"
+          aria-pressed="false"
+          title="Switch to dark mode"
+        >
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+
+        <button
+          class="nav-toggle"
+          id="nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="site-nav"
+          aria-label="Toggle navigation menu"
+        >
+          <span class="nav-toggle-bar"></span>
+          <span class="nav-toggle-bar"></span>
+          <span class="nav-toggle-bar"></span>
+        </button>
+      </div>
+
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="videos.html">Videos</a>
+        <a href="booking.html" class="btn btn-primary btn-sm nav-cta is-active" aria-current="page">Book Now</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Page Hero -->
+    <section class="page-hero">
+      <div class="hero-backdrop" aria-hidden="true"></div>
+      <div class="container page-hero-inner">
+        <p class="eyebrow eyebrow-light">Booking &amp; Rates</p>
+        <h1 class="page-hero-title">Reserve a Date or Reach Out</h1>
+        <p class="page-hero-copy">
+          Rates start as low as $250. Reach out with your event date and venue for exact pricing.
+        </p>
+      </div>
+    </section>
+
+    <!-- Rates -->
+    <section class="section section-tint" id="rates">
+      <div class="container">
+        <div class="section-header section-header-center">
+          <p class="eyebrow">Rates &amp; Packages</p>
+          <h2 class="section-title">Transparent, Straightforward Pricing</h2>
+          <p class="section-note" data-bind="ratesDisclaimer">
+            Sample placeholder rates below — update these anytime in <code>js/config.js</code> with Orin’s actual pricing and travel terms.
+          </p>
+        </div>
+
+        <div class="rates-grid" id="rates-grid">
+          <!-- Populated by app.js -->
+        </div>
+
+        <p class="rates-footnote" data-bind="ratesFootnote">
+          Need custom repertoire, extended hours, or travel outside the local area? Submit a booking request for a tailored quote.
+        </p>
+      </div>
+    </section>
+
+    <!-- Contact & Booking -->
+    <section class="section section-argent" id="book">
+      <div class="container">
+        <div class="book-grid">
+          <div class="book-info">
+            <p class="eyebrow">Contact &amp; Booking</p>
+            <h2 class="section-title">Request Your Event</h2>
+            <p class="body-copy">
+              Choose <strong>Book a Time</strong> to request a specific date and package, or <strong>Send a Message</strong> for general questions, song requests, or custom quotes.
+            </p>
+
+            <div class="contact-card" id="contact-card">
+              <!-- Populated by app.js -->
+            </div>
+
+            <div class="notification-box" id="notification-status-box">
+              <!-- Explains demo vs live notification mode -->
+            </div>
+
+            <div class="demo-inbox" id="demo-inbox" hidden>
+              <div class="demo-inbox-header">
+                <h3>Saved Test Requests (Demo Mode)</h3>
+                <button type="button" class="text-btn" id="clear-demo-requests">Clear</button>
+              </div>
+              <ul class="demo-inbox-list" id="demo-inbox-list"></ul>
+            </div>
+          </div>
+
+          <div class="book-form-card">
+            <div class="form-switch-bar">
+              <h3 class="form-mode-heading" id="form-mode-title">Book a Time</h3>
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                id="form-mode-toggle"
+                data-active-tab="booking"
+                aria-controls="panel-booking panel-contact"
+              >
+                Send a Message &rarr;
+              </button>
+            </div>
+
+            <!-- Booking Request Form -->
+            <form
+              id="panel-booking"
+              class="inquiry-form"
+              aria-labelledby="form-mode-title"
+              novalidate
+            >
+              <!-- Honeypot spam trap -->
+              <div class="hp-field" aria-hidden="true">
+                <label for="book-company">Leave this field blank</label>
+                <input type="text" id="book-company" name="website" tabindex="-1" autocomplete="off" />
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="book-name">Your Name <span aria-hidden="true">*</span></label>
+                  <input type="text" id="book-name" name="name" required autocomplete="name" placeholder="Full name" />
+                </div>
+                <div class="field">
+                  <label for="book-email">Email <span aria-hidden="true">*</span></label>
+                  <input type="email" id="book-email" name="email" required autocomplete="email" placeholder="you@example.com" />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="book-phone">Phone Number</label>
+                  <input type="tel" id="book-phone" name="phone" autocomplete="tel" placeholder="(555) 123-4567" />
+                </div>
+                <div class="field">
+                  <label for="book-event-type">Event Type <span aria-hidden="true">*</span></label>
+                  <select id="book-event-type" name="eventType" required>
+                    <option value="">Select an occasion</option>
+                    <option value="Wedding">Wedding</option>
+                    <option value="Funeral / Memorial">Funeral / Memorial</option>
+                    <option value="Graduation / Ceremony">Graduation / Ceremony</option>
+                    <option value="Corporate / Gala">Corporate / Gala</option>
+                    <option value="Private Party / Other">Private Party / Other</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row form-row-3">
+                <div class="field">
+                  <label for="book-date">Event Date <span aria-hidden="true">*</span></label>
+                  <input type="date" id="book-date" name="eventDate" required />
+                </div>
+                <div class="field">
+                  <label for="book-time">Start Time <span aria-hidden="true">*</span></label>
+                  <input type="time" id="book-time" name="eventTime" required />
+                </div>
+                <div class="field">
+                  <label for="book-duration">Duration</label>
+                  <select id="book-duration" name="duration">
+                    <option value="Up to 30 min">Up to 30 min</option>
+                    <option value="1 hour" selected>1 hour</option>
+                    <option value="1.5 – 2 hours">1.5 – 2 hours</option>
+                    <option value="Half day / Custom">Half day / Custom</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="book-location">Venue / City <span aria-hidden="true">*</span></label>
+                <input type="text" id="book-location" name="location" required placeholder="Venue name, city, and state" />
+              </div>
+
+              <div class="field">
+                <label for="book-notes">Details &amp; Song Requests</label>
+                <textarea id="book-notes" name="notes" rows="4" placeholder="Indoor/outdoor, dress preference, specific tunes, or anything else Orin should know."></textarea>
+              </div>
+
+              <p class="form-error" id="booking-error" role="alert" hidden></p>
+
+              <button type="submit" class="btn btn-primary btn-lg btn-block" id="booking-submit">
+                Request This Booking
+              </button>
+              <p class="form-caption">Orin will receive a notification and follow up to confirm availability.</p>
+            </form>
+
+            <!-- General Contact Form -->
+            <form
+              id="panel-contact"
+              class="inquiry-form"
+              aria-labelledby="form-mode-title"
+              hidden
+              novalidate
+            >
+              <!-- Honeypot spam trap -->
+              <div class="hp-field" aria-hidden="true">
+                <label for="contact-company">Leave this field blank</label>
+                <input type="text" id="contact-company" name="website" tabindex="-1" autocomplete="off" />
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="contact-name">Your Name <span aria-hidden="true">*</span></label>
+                  <input type="text" id="contact-name" name="name" required autocomplete="name" placeholder="Full name" />
+                </div>
+                <div class="field">
+                  <label for="contact-email">Email <span aria-hidden="true">*</span></label>
+                  <input type="email" id="contact-email" name="email" required autocomplete="email" placeholder="you@example.com" />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="contact-phone">Phone Number</label>
+                  <input type="tel" id="contact-phone" name="phone" autocomplete="tel" placeholder="(555) 123-4567" />
+                </div>
+                <div class="field">
+                  <label for="contact-subject">Subject <span aria-hidden="true">*</span></label>
+                  <input type="text" id="contact-subject" name="subject" required placeholder="Question about availability, rates, etc." />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="contact-message">Message <span aria-hidden="true">*</span></label>
+                <textarea id="contact-message" name="message" rows="5" required placeholder="Write your message for Orin here..."></textarea>
+              </div>
+
+              <p class="form-error" id="contact-error" role="alert" hidden></p>
+
+              <button type="submit" class="btn btn-primary btn-lg btn-block" id="contact-submit">
+                Send Message
+              </button>
+              <p class="form-caption">Usually responds within 24 hours.</p>
+            </form>
+
+            <!-- Confirmation View -->
+            <div class="form-confirmation" id="form-confirmation" hidden>
+              <div class="confirm-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+              <h3 id="confirm-title">Request Received</h3>
+              <p id="confirm-message"></p>
+              <div class="confirm-preview" id="confirm-preview" hidden></div>
+              <button type="button" class="btn btn-secondary" id="confirm-reset">Send Another Request</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optional Live Calendar Embed Container -->
+        <div class="calendar-embed-wrap" id="calendar-embed-wrap" hidden>
+          <div class="calendar-embed-header">
+            <p class="eyebrow">Instant Scheduling</p>
+            <h3>Or Pick an Open Time Directly</h3>
+          </div>
+          <div id="calendar-embed"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="footer-name" data-bind="brandName">Orin the Piper</span>
+        <p class="footer-domain" data-bind="domain">orinthepiper.com</p>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="videos.html">Videos</a>
+        <a href="booking.html">Booking</a>
+      </div>
+      <p class="footer-copy">
+        &copy; <span id="current-year"></span> <span data-bind="brandName">Orin the Piper</span>. All rights reserved.
+      </p>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
