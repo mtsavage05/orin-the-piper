@@ -21,8 +21,8 @@ window.SITE_CONFIG = {
   heroPhoto: {
     src: "",
     alt: "Portrait of Orin in full Highland bagpipe attire",
-    placeholderTitle: "Featured Portrait",
-    placeholderSub: "Drop a portrait (4:5 ratio) at assets/photos/orin-hero.jpg",
+    placeholderTitle: "Portrait Coming Soon",
+    placeholderSub: "New photos of Orin in formal Highland dress will be posted shortly.",
   },
 
   aboutHeading: "Tradition, Presence, and Attention to Detail",
@@ -67,37 +67,37 @@ window.SITE_CONFIG = {
       src: "",
       alt: "Orin performing outdoors at a wedding ceremony",
       caption: "Wedding Ceremony",
-      placeholderSub: "assets/photos/wedding.jpg (4:3)",
+      placeholderSub: "Coming soon",
     },
     {
       src: "",
       alt: "Portrait of Orin with Great Highland Bagpipes",
       caption: "Full Highland Dress",
-      placeholderSub: "assets/photos/portrait.jpg (4:3)",
+      placeholderSub: "Coming soon",
     },
     {
       src: "",
       alt: "Bagpipe performance at a memorial service",
       caption: "Memorial Tribute",
-      placeholderSub: "assets/photos/memorial.jpg (4:3)",
+      placeholderSub: "Coming soon",
     },
     {
       src: "",
       alt: "Orin leading a formal procession",
       caption: "Ceremonial Procession",
-      placeholderSub: "assets/photos/procession.jpg (4:3)",
+      placeholderSub: "Coming soon",
     },
     {
       src: "",
       alt: "Close-up of bagpipes and tartan detail",
       caption: "The Great Highland Pipes",
-      placeholderSub: "assets/photos/pipes-detail.jpg (4:3)",
+      placeholderSub: "Coming soon",
     },
     {
       src: "",
       alt: "Orin playing at an evening gala",
       caption: "Corporate & Gala Event",
-      placeholderSub: "assets/photos/gala.jpg (4:3)",
+      placeholderSub: "Coming soon",
     },
   ],
 
@@ -114,7 +114,7 @@ window.SITE_CONFIG = {
       label: "Featured Performance",
       title: "Amazing Grace (Live Recording)",
       description:
-        "Add a YouTube link, Vimeo link, or local MP4 file in js/config.js to play here.",
+        "A live solo performance of Amazing Grace — recording coming soon.",
     },
     {
       type: "placeholder",
@@ -123,7 +123,7 @@ window.SITE_CONFIG = {
       label: "Wedding Sample",
       title: "Processional & Recessional Medley",
       description:
-        "Showcase how the pipes sound indoors or outdoors at a ceremony venue.",
+        "A preview of indoor and outdoor wedding ceremony piping — recording coming soon.",
     },
     {
       type: "placeholder",
@@ -132,7 +132,7 @@ window.SITE_CONFIG = {
       label: "Event Highlight",
       title: "Scotland the Brave & Traditional Marches",
       description:
-        "Great for letting prospective clients hear tone, volume, and stage presence.",
+        "Traditional Highland marches for celebrations and public events — recording coming soon.",
     },
     {
       type: "placeholder",
@@ -141,7 +141,7 @@ window.SITE_CONFIG = {
       label: "Memorial Tribute",
       title: "Flowers of the Forest (Slow Lament)",
       description:
-        "A respectful solo recording option for families planning funerals or graveside services.",
+        "A respectful solo lament for funerals and graveside services — recording coming soon.",
     },
     {
       type: "placeholder",
@@ -150,7 +150,7 @@ window.SITE_CONFIG = {
       label: "Graduation & Ceremony",
       title: "Formal Processional March",
       description:
-        "Preview how Orin leads graduations, inaugurations, and fraternity or civic ceremonies.",
+        "Leading graduations, inaugurations, and fraternity or civic ceremonies — recording coming soon.",
     },
     {
       type: "placeholder",
@@ -159,7 +159,7 @@ window.SITE_CONFIG = {
       label: "Gala & Private Event",
       title: "Highland Cathedral & Evening Set",
       description:
-        "Add a live clip from a dinner, Burns Night supper, or celebration for future guests.",
+        "A live evening set for dinners, Burns Night suppers, and private events — recording coming soon.",
     },
   ],
 
@@ -203,8 +203,8 @@ window.SITE_CONFIG = {
   },
 
   contact: {
-    email: "orin@orinthepiper.com", // Replace with Orin's real email once set up
-    phone: "(Replace with Orin's phone)",
+    email: "Coming soon", // Replace with Orin's real email once set up
+    phone: "Coming soon", // Replace with Orin's real phone once set up
     location: "Based in Monmouth, IL · Western IL & Eastern IA",
     travelNote: "Serving western Illinois, eastern Iowa, and surrounding areas — travel further out available upon request.",
   },

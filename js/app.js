@@ -91,8 +91,8 @@
       frame.innerHTML = `
         <div class="media-placeholder media-placeholder--hero">
           <span class="placeholder-icon">${cameraIconSvg()}</span>
-          <span class="placeholder-title">${escapeHtml(hero.placeholderTitle || "Featured Portrait")}</span>
-          <span class="placeholder-sub">${escapeHtml(hero.placeholderSub || "Add hero photo in js/config.js")}</span>
+          <span class="placeholder-title">${escapeHtml(hero.placeholderTitle || "Portrait Coming Soon")}</span>
+          <span class="placeholder-sub">${escapeHtml(hero.placeholderSub || "Coming soon")}</span>
         </div>
       `;
     }
@@ -141,8 +141,8 @@
           ? `
             <div class="media-placeholder media-placeholder--light">
               <span class="placeholder-icon">${cameraIconSvg()}</span>
-              <span class="placeholder-title">${escapeHtml(photo.caption || "Photo Slot")}</span>
-              <span class="placeholder-sub">${escapeHtml(photo.placeholderSub || "Add photo path in js/config.js")}</span>
+              <span class="placeholder-title">${escapeHtml(photo.caption || "Photo Coming Soon")}</span>
+              <span class="placeholder-sub">${escapeHtml(photo.placeholderSub || "Coming soon")}</span>
             </div>
           `
           : `<img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.alt || photo.caption || "")}" loading="lazy" />`;
@@ -181,8 +181,8 @@
       stage.innerHTML = `
         <div class="media-placeholder media-placeholder--hero">
           <span class="placeholder-icon">${cameraIconSvg()}</span>
-          <span class="placeholder-title">${escapeHtml(photo.caption || "Photo Placeholder")}</span>
-          <span class="placeholder-sub">${escapeHtml(photo.placeholderSub || "Drop an image file in assets/photos/ and update js/config.js.")}</span>
+          <span class="placeholder-title">${escapeHtml(photo.caption || "Photo Coming Soon")}</span>
+          <span class="placeholder-sub">${escapeHtml(photo.placeholderSub || "Performance photo coming soon.")}</span>
         </div>
       `;
     }
@@ -263,7 +263,7 @@
           ? `<img src="${escapeHtml(vid.thumbnail)}" alt="${escapeHtml(vid.title)}" loading="lazy" />`
           : `
             <div class="media-placeholder media-placeholder--video">
-              <span class="placeholder-sub">${escapeHtml(vid.label || "Video Sample")}</span>
+              <span class="placeholder-sub">Coming Soon</span>
             </div>
           `;
 
@@ -323,8 +323,8 @@
       stage.innerHTML = `
         <div class="media-placeholder media-placeholder--video">
           <span class="placeholder-icon">${playIconSvg()}</span>
-          <span class="placeholder-title">Video Slot Ready</span>
-          <span class="placeholder-sub">Add a YouTube URL, Vimeo URL, or local .mp4 file in js/config.js to play "${escapeHtml(vid.title)}".</span>
+          <span class="placeholder-title">Coming Soon</span>
+          <span class="placeholder-sub">A live recording of "${escapeHtml(vid.title)}" will be available here soon.</span>
         </div>
       `;
     }
@@ -471,7 +471,7 @@
     if (card) {
       const emailLink = c.email && c.email.includes("@")
         ? `<a href="mailto:${escapeHtml(c.email)}">${escapeHtml(c.email)}</a>`
-        : escapeHtml(c.email || "Set email in js/config.js");
+        : escapeHtml(c.email || "Coming soon");
 
       card.innerHTML = `
         <div class="contact-row">
@@ -480,7 +480,7 @@
         </div>
         <div class="contact-row">
           <span class="contact-label">Phone</span>
-          <span class="contact-value">${escapeHtml(c.phone || "Set phone in js/config.js")}</span>
+          <span class="contact-value">${escapeHtml(c.phone || "Coming soon")}</span>
         </div>
         <div class="contact-row">
           <span class="contact-label">Service Area</span>
@@ -493,12 +493,17 @@
       `;
     }
 
+    const isLocalPreview =
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1" ||
+      window.location.search.includes("demo=1");
+
     const statusBox = $("notification-status-box");
     const mode = (config.notifications && config.notifications.mode) || "demo";
     if (statusBox) {
       if (mode === "demo") {
         statusBox.innerHTML = `
-          <strong>Preview / Demo Mode Active:</strong> Forms validate and save locally in your browser so you can test everything before launch. To send real email notifications to Orin, switch <code>notifications.mode</code> in <code>js/config.js</code> to <code>"mailto"</code>, <code>"formspree"</code>, <code>"web3forms"</code>, or <code>"php"</code>.
+          <strong>Online Booking Coming Soon:</strong> Direct email submission is being finalized. Please check back shortly to send your request right here.
         `;
       } else if (mode === "mailto") {
         const to = (config.notifications && config.notifications.recipientLabel) || c.email;
@@ -507,12 +512,12 @@
         `;
       } else {
         statusBox.innerHTML = `
-          <strong>Live Notifications Enabled:</strong> Submissions are delivered directly to <strong>${escapeHtml(config.notifications.recipientLabel || c.email)}</strong> via <code>${escapeHtml(mode)}</code>.
+          <strong>Direct Notifications Enabled:</strong> Submissions are delivered directly to Orin, who typically responds within 24 hours.
         `;
       }
     }
 
-    if (mode === "demo") {
+    if (mode === "demo" && isLocalPreview) {
       renderDemoInbox();
     }
   }
@@ -549,10 +554,23 @@
     renderDemoInbox();
   }
 
+  function isLocalPreviewMode() {
+    return (
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1" ||
+      window.location.search.includes("demo=1")
+    );
+  }
+
   function renderDemoInbox() {
     const inbox = $("demo-inbox");
     const list = $("demo-inbox-list");
     if (!inbox || !list) return;
+
+    if (!isLocalPreviewMode()) {
+      inbox.hidden = true;
+      return;
+    }
 
     const items = getDemoRequests();
     if (items.length === 0) {
@@ -775,11 +793,19 @@
       preview.textContent = formatNotificationPreview(payload);
       preview.hidden = false;
     } else if (mode === "demo") {
-      title.textContent = payload.type === "booking" ? "Booking Request Sent" : "Message Sent";
+      const isLocalPreview =
+        window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1" ||
+        window.location.search.includes("demo=1");
+      title.textContent = "Online Booking Coming Soon";
       msg.textContent =
-        "Demo mode saved this request locally in your browser. Below is the exact notification Orin will receive once email notifications are connected.";
-      preview.textContent = formatNotificationPreview(payload);
-      preview.hidden = false;
+        "Thank you for your interest! Direct email submission is currently being finalized, so this request was not sent yet. Please check back soon to reach Orin.";
+      if (isLocalPreview) {
+        preview.textContent = formatNotificationPreview(payload);
+        preview.hidden = false;
+      } else {
+        preview.hidden = true;
+      }
     } else {
       title.textContent = payload.type === "booking" ? "Booking Request Sent" : "Message Sent";
       msg.textContent = `Thank you, ${payload.name}! Orin has been notified and will reply to ${payload.email} shortly.`;
