@@ -1,0 +1,21 @@
+{
+  "name": "Orin the Piper",
+  "short_name": "Orin the Piper",
+  "description": "Highland bagpipe performances for weddings, memorials, graduations, and ceremonies in Western Illinois and Eastern Iowa.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#071b2e",
+  "theme_color": "#0077c8",
+  "icons": [
+    {
+      "src": "/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

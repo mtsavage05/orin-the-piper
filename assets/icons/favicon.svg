@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="12" fill="#0077C8"/>
+  <path d="M32 10 L50 32 L32 54 L14 32 Z" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+  <text x="32" y="40.5" font-family="Liberation Serif, Georgia, serif" font-size="25" font-weight="700" text-anchor="middle" fill="#FFFFFF">O</text>
+</svg>

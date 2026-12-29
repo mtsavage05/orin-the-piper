@@ -117,7 +117,12 @@ code {
 }
 
 .eyebrow-light {
-  color: #a9d6f8;
+  color: #ffffff;
+}
+
+.section-soft .eyebrow,
+.section-tint .eyebrow {
+  color: var(--azure-deep);
 }
 
 .section-title {
@@ -309,6 +314,8 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   gap: 1.6rem;
+  order: 2;
+  margin-left: auto;
 }
 
 .site-nav a:not(.btn) {
@@ -364,11 +371,6 @@ textarea:focus-visible {
   gap: 0.65rem;
   flex-shrink: 0;
   order: 3;
-}
-
-.site-nav {
-  order: 2;
-  margin-left: auto;
 }
 
 .theme-toggle {
@@ -801,7 +803,7 @@ textarea:focus-visible {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--azure);
+  color: var(--azure-deep);
   margin-bottom: 0.15rem;
 }
 
@@ -885,6 +887,16 @@ textarea:focus-visible {
   font-weight: 500;
 }
 
+.gallery-item.is-placeholder {
+  cursor: default;
+}
+
+.gallery-item.is-placeholder:hover {
+  transform: none;
+  box-shadow: var(--shadow-sm);
+  border-color: var(--argent-line);
+}
+
 .gallery-item.is-placeholder .gallery-caption-bar {
   background: rgba(255, 255, 255, 0.9);
   color: var(--azure-midnight);
@@ -914,7 +926,13 @@ textarea:focus-visible {
   box-shadow: var(--shadow-md);
 }
 
-.video-thumb-btn {
+.video-card.is-placeholder:hover {
+  transform: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.video-thumb-btn,
+.video-thumb-placeholder {
   position: relative;
   display: block;
   width: 100%;
@@ -922,8 +940,11 @@ textarea:focus-visible {
   border: none;
   background: var(--azure-midnight);
   aspect-ratio: 16 / 9;
-  cursor: pointer;
   overflow: hidden;
+}
+
+.video-thumb-btn {
+  cursor: pointer;
 }
 
 .video-thumb-btn img {
@@ -1044,7 +1065,7 @@ textarea:focus-visible {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--azure);
+  color: var(--azure-deep);
 }
 
 .estimator-total {
@@ -1189,13 +1210,18 @@ textarea:focus-visible {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--azure);
+  color: var(--azure-deep);
 }
 
 .contact-value {
   font-size: 0.98rem;
   font-weight: 600;
   color: var(--azure-midnight);
+}
+
+.contact-value--muted {
+  font-weight: 500;
+  color: var(--ink-muted);
 }
 
 .notification-box {
@@ -1255,6 +1281,10 @@ textarea:focus-visible {
   color: var(--azure-midnight);
 }
 
+.demo-inbox-meta {
+  color: var(--ink-muted);
+}
+
 /* Form Card */
 .book-form-card {
   scroll-margin-top: calc(var(--header-h) + 16px);
@@ -1288,10 +1318,6 @@ textarea:focus-visible {
 .inquiry-form {
   display: grid;
   gap: 1rem;
-}
-
-.inquiry-form[hidden] {
-  display: none;
 }
 
 .form-row {
@@ -1345,6 +1371,38 @@ textarea:focus-visible {
   outline: none;
   border-color: var(--azure);
   box-shadow: 0 0 0 3px rgba(0, 119, 200, 0.16);
+}
+
+.field [aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.field [aria-invalid="true"]:focus {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.18);
+}
+
+.booking-estimate-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: var(--radius-sm);
+  background: var(--azure-tint);
+  border: 1px solid var(--azure-tint-strong);
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.booking-estimate-banner strong {
+  color: var(--azure-midnight);
+  font-size: 1.05rem;
+}
+
+.booking-estimate-banner span {
+  color: var(--ink-muted);
+  font-size: 0.82rem;
 }
 
 .field textarea {
@@ -1407,6 +1465,14 @@ textarea:focus-visible {
   color: var(--ink-muted);
 }
 
+.confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
 .confirm-preview {
   text-align: left;
   margin: 0 0 1.4rem;
@@ -1440,6 +1506,14 @@ textarea:focus-visible {
   color: var(--azure-midnight);
 }
 
+.calendar-embed-frame {
+  width: 100%;
+  min-height: 660px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+}
+
 /* Footer */
 .site-footer {
   background: var(--azure-midnight);
@@ -1466,6 +1540,21 @@ textarea:focus-visible {
   margin: 0.1rem 0 0;
   font-size: 0.84rem;
   color: #a9d6f8;
+}
+
+.footer-contact {
+  margin: 0.25rem 0 0;
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.footer-contact a {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.footer-contact a:hover {
+  color: var(--argent);
+  text-decoration: underline;
 }
 
 .footer-links {
@@ -1498,10 +1587,6 @@ textarea:focus-visible {
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-}
-
-.modal[hidden] {
-  display: none;
 }
 
 .modal-backdrop {
@@ -1758,17 +1843,18 @@ textarea:focus-visible {
 }
 
 [data-theme="dark"] .site-nav .nav-cta {
-  background: var(--azure);
+  background: #0077c8;
   color: #ffffff;
 }
 
 [data-theme="dark"] .site-nav .nav-cta:hover {
-  background: var(--azure-hover);
+  background: #0062a6;
   color: #ffffff;
 }
 
 [data-theme="dark"] .site-nav .nav-cta.is-active {
-  background: #0f76c0;
+  background: #004e8a;
+  color: #ffffff;
 }
 
 [data-theme="dark"] .theme-toggle {
@@ -1826,7 +1912,11 @@ textarea:focus-visible {
   color: #f0f6fc;
 }
 
-[data-theme="dark"] .eyebrow {
+[data-theme="dark"] .eyebrow,
+[data-theme="dark"] .section-soft .eyebrow,
+[data-theme="dark"] .section-tint .eyebrow,
+[data-theme="dark"] .meta-pill-label,
+[data-theme="dark"] .contact-label {
   color: #5cb6f8;
 }
 
@@ -1855,7 +1945,15 @@ textarea:focus-visible {
 }
 
 [data-theme="dark"] .demo-inbox-item,
-[data-theme="dark"] .confirm-preview {
+[data-theme="dark"] .confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+.confirm-preview {
   background: #0a1929;
   border-color: var(--argent-line);
   color: var(--ink);
@@ -1889,7 +1987,17 @@ textarea:focus-visible {
     linear-gradient(145deg, #0f2438 0%, #16334f 100%);
 }
 
-[data-theme="dark"] .gallery-item.is-placeholder .gallery-caption-bar {
+[data-theme="dark"] .gallery-item.is-placeholder {
+  cursor: default;
+}
+
+.gallery-item.is-placeholder:hover {
+  transform: none;
+  box-shadow: var(--shadow-sm);
+  border-color: var(--argent-line);
+}
+
+.gallery-item.is-placeholder .gallery-caption-bar {
   background: rgba(11, 28, 45, 0.92);
   color: #eaf2f8;
   border-top-color: var(--argent-line);
@@ -1915,12 +2023,41 @@ textarea:focus-visible {
 }
 
 [data-theme="dark"] .btn-primary {
-  background: var(--azure);
+  background: #0077c8;
   color: #ffffff;
 }
 
 [data-theme="dark"] .btn-primary:hover {
-  background: var(--azure-hover);
+  background: #0062a6;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .btn:focus-visible,
+[data-theme="dark"] a:focus-visible,
+[data-theme="dark"] button:focus-visible,
+[data-theme="dark"] input:focus-visible,
+[data-theme="dark"] select:focus-visible,
+[data-theme="dark"] textarea:focus-visible {
+  outline-color: rgba(120, 196, 255, 0.72);
+}
+
+[data-theme="dark"] .booking-estimate-banner {
+  background: #102a43;
+  border-color: var(--azure-tint-strong);
+  color: var(--ink);
+}
+
+[data-theme="dark"] .booking-estimate-banner strong {
+  color: #f0f6fc;
+}
+
+[data-theme="dark"] .field [aria-invalid="true"] {
+  border-color: #fda29b;
+}
+
+[data-theme="dark"] .field [aria-invalid="true"]:focus {
+  border-color: #fda29b;
+  box-shadow: 0 0 0 3px rgba(253, 162, 155, 0.25);
 }
 
 [data-theme="dark"] .text-btn {
@@ -1982,5 +2119,29 @@ textarea:focus-visible {
   [data-theme="dark"] .site-nav {
     background: #091a2a;
     border-bottom-color: var(--argent-line);
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+
+  .btn:hover,
+  .theme-toggle:hover,
+  .preview-card:hover,
+  .gallery-item:hover,
+  .video-card:hover,
+  .video-thumb-btn:hover img,
+  .video-thumb-btn:hover .play-badge {
+    transform: none;
   }
 }

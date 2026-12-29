@@ -3,18 +3,63 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Orin the Piper | Professional Bagpiper</title>
+  <title>Orin the Piper | Bagpiper in Western Illinois &amp; Eastern Iowa</title>
   <meta
     name="description"
-    content="Book Orin the Piper for weddings, memorials, graduations, corporate events, and ceremonies. Explore performances, learn more about Orin, and request a booking."
+    content="Book Orin the Piper for weddings, funerals, memorials, graduations, and ceremonies in Monmouth, Galesburg, Macomb, Burlington, and the Quad Cities."
   />
-  <meta property="og:title" content="Orin the Piper | Professional Bagpiper" />
+  <link rel="canonical" href="https://orinthepiper.com/" />
+  <meta name="theme-color" content="#0077c8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#07131f" media="(prefers-color-scheme: dark)" />
+  <meta property="og:site_name" content="Orin the Piper" />
+  <meta property="og:title" content="Orin the Piper | Bagpiper in Western Illinois &amp; Eastern Iowa" />
   <meta
     property="og:description"
-    content="Professional Highland bagpipe performances for ceremonies and special occasions."
+    content="Professional Highland bagpipe performances for weddings, memorials, graduations, and ceremonies across Western Illinois and Eastern Iowa."
   />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://orinthepiper.com" />
+  <meta property="og:url" content="https://orinthepiper.com/" />
+  <meta property="og:image" content="https://orinthepiper.com/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Orin the Piper — Pipe Major and Highland Bagpiper serving Western Illinois and Eastern Iowa" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Orin the Piper | Bagpiper in Western Illinois &amp; Eastern Iowa" />
+  <meta
+    name="twitter:description"
+    content="Professional Highland bagpipe performances for weddings, memorials, graduations, and ceremonies across Western Illinois and Eastern Iowa."
+  />
+  <meta name="twitter:image" content="https://orinthepiper.com/assets/og-image.png" />
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "MusicGroup",
+      "name": "Orin the Piper",
+      "alternateName": "Orin the Piper — Highland Bagpiper",
+      "description": "Highland bagpipe performances for weddings, funerals, memorials, graduations, corporate events, and formal ceremonies.",
+      "url": "https://orinthepiper.com/",
+      "image": "https://orinthepiper.com/assets/og-image.png",
+      "telephone": "+1-620-238-2324",
+      "priceRange": "$250+",
+      "genre": "Highland Bagpipe",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Monmouth",
+        "addressRegion": "IL",
+        "addressCountry": "US"
+      },
+      "areaServed": [
+        { "@type": "State", "name": "Illinois" },
+        { "@type": "State", "name": "Iowa" },
+        { "@type": "City", "name": "Monmouth, IL" },
+        { "@type": "City", "name": "Galesburg, IL" },
+        { "@type": "City", "name": "Macomb, IL" },
+        { "@type": "City", "name": "Burlington, IA" },
+        { "@type": "Place", "name": "Quad Cities" }
+      ]
+    }
+  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -29,12 +74,12 @@
       document.documentElement.dataset.theme = savedTheme === "dark" || (!savedTheme && prefersDark) ? "dark" : "light";
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="styles.css" />
-  <link
-    rel="icon"
-    type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230077C8'/%3E%3Cpath d='M32 10 L50 32 L32 54 L14 32 Z' fill='none' stroke='%23FFFFFF' stroke-width='3'/%3E%3Ctext x='32' y='39' font-family='Georgia,serif' font-size='22' font-weight='bold' text-anchor='middle' fill='%23FFFFFF'%3EO%3C/text%3E%3C/svg%3E"
-  />
+  <link rel="stylesheet" href="styles.css?v=20261228" />
+  <link rel="icon" href="assets/icons/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="site.webmanifest" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -52,7 +97,7 @@
         </span>
         <span class="brand-text">
           <span class="brand-name" data-bind="brandName">Orin the Piper</span>
-          <span class="brand-sub" data-bind="tagline">Highland Bagpiper</span>
+          <span class="brand-sub" data-bind="tagline">Pipe Major · Highland Bagpiper</span>
         </span>
       </a>
 
@@ -99,7 +144,7 @@
         <a href="index.html" class="is-active" aria-current="page">Home</a>
         <a href="about.html">About</a>
         <a href="videos.html">Videos</a>
-        <a href="booking.html#book-form" class="btn btn-primary btn-sm nav-cta">Book Now</a>
+        <a href="booking.html" class="btn btn-primary btn-sm nav-cta">Book Now</a>
       </nav>
     </div>
   </header>
@@ -116,7 +161,7 @@
             From weddings and graduations to memorials and formal ceremonies, Orin brings poised, traditional Highland piping tailored to your event.
           </p>
           <div class="hero-actions">
-            <a href="booking.html#book-form" class="btn btn-light btn-lg">Schedule a Performance</a>
+            <a href="booking.html" class="btn btn-light btn-lg">Schedule a Performance</a>
             <a href="videos.html" class="btn btn-outline-light btn-lg">Watch Videos</a>
           </div>
           <ul class="hero-highlights" aria-label="Key highlights">
@@ -158,7 +203,7 @@
             <span class="preview-link">Watch Videos &rarr;</span>
           </a>
 
-          <a href="booking.html#book-form" class="preview-card">
+          <a href="booking.html" class="preview-card">
             <p class="eyebrow">Booking &amp; Rates</p>
             <h3>Rates &amp; Reservations</h3>
             <p>Starting at $250 — estimate your rate by travel time and performance length. Clarifying questions are answered upon contact.</p>
@@ -193,7 +238,7 @@
           <p>Estimate your rate or send your event date, venue, and song requests to get started.</p>
         </div>
         <div class="cta-band-actions">
-          <a href="booking.html#book-form" class="btn btn-light btn-lg">Schedule a Performance</a>
+          <a href="booking.html" class="btn btn-light btn-lg">Schedule a Performance</a>
           <a href="booking.html?tab=contact#book-form" class="btn btn-outline-light btn-lg">Ask a Question</a>
         </div>
       </div>
@@ -211,16 +256,16 @@
         <a href="index.html">Home</a>
         <a href="about.html">About</a>
         <a href="videos.html">Videos</a>
-        <a href="booking.html#book-form">Booking</a>
+        <a href="booking.html">Booking</a>
       </div>
       <p class="footer-copy">
-        &copy; <span id="current-year"></span> <span data-bind="brandName">Orin the Piper</span>. All rights reserved.
+        &copy; <span id="current-year">2026</span> <span data-bind="brandName">Orin the Piper</span>. All rights reserved.
       </p>
     </div>
   </footer>
 
   <!-- Video Modal -->
-  <div class="modal" id="video-modal" role="dialog" aria-modal="true" aria-label="Video player" hidden>
+  <div class="modal" id="video-modal" role="dialog" aria-modal="true" aria-labelledby="video-modal-title" hidden>
     <div class="modal-backdrop" data-close-modal="video"></div>
     <div class="modal-content modal-video">
       <button type="button" class="modal-close" data-close-modal="video" aria-label="Close video player">&times;</button>
@@ -232,7 +277,7 @@
     </div>
   </div>
 
-  <script src="js/config.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/config.js?v=20261228"></script>
+  <script src="js/app.js?v=20261228"></script>
 </body>
 </html>

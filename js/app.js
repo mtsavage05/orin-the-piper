@@ -7,6 +7,8 @@
   const DEMO_STORAGE_KEY = "orin_the_piper_demo_requests_v1";
   const THEME_STORAGE_KEY = "orin_the_piper_theme";
   let currentPhotoIndex = 0;
+  let lastFocusedElement = null;
+  let activeModalId = null;
 
   // ---------- Helpers ----------
   function escapeHtml(str) {
@@ -20,6 +22,41 @@
 
   function $(id) {
     return document.getElementById(id);
+  }
+
+  function prefersReducedMotion() {
+    return Boolean(
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+  }
+
+  function scrollBehavior() {
+    return prefersReducedMotion() ? "auto" : "smooth";
+  }
+
+  function getLocalTodayIso() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function isSafeHttpsUrl(rawUrl) {
+    try {
+      const parsed = new URL(String(rawUrl || "").trim());
+      return parsed.protocol === "https:";
+    } catch {
+      return false;
+    }
+  }
+
+  function isLocalPreviewMode() {
+    return (
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1" ||
+      window.location.search.includes("demo=1")
+    );
   }
 
   function cameraIconSvg() {
@@ -40,32 +77,74 @@
   }
 
   function toVideoEmbedUrl(type, url) {
-    if (!url) return "";
+    if (!url || !isSafeHttpsUrl(url)) return "";
+    let parsed;
+    try {
+      parsed = new URL(String(url).trim());
+    } catch {
+      return "";
+    }
+    const host = parsed.hostname.toLowerCase();
+
     if (type === "youtube") {
-      try {
-        const parsed = new URL(url);
-        if (parsed.hostname.includes("youtu.be")) {
-          return `https://www.youtube.com/embed/${parsed.pathname.slice(1)}?autoplay=1&rel=0`;
+      const isShortHost = host === "youtu.be";
+      const isYouTubeHost =
+        host === "youtube.com" ||
+        host === "www.youtube.com" ||
+        host === "m.youtube.com" ||
+        host === "youtube-nocookie.com" ||
+        host === "www.youtube-nocookie.com";
+      if (!isShortHost && !isYouTubeHost) return "";
+
+      let videoId = "";
+      if (isShortHost) {
+        videoId = parsed.pathname.split("/").filter(Boolean)[0] || "";
+      } else if (parsed.searchParams.get("v")) {
+        videoId = parsed.searchParams.get("v") || "";
+      } else {
+        const parts = parsed.pathname.split("/").filter(Boolean);
+        if (parts.length >= 2 && ["embed", "shorts", "live"].includes(parts[0])) {
+          videoId = parts[1];
         }
-        const v = parsed.searchParams.get("v");
-        if (v) return `https://www.youtube.com/embed/${v}?autoplay=1&rel=0`;
-        if (parsed.pathname.includes("/embed/")) return url;
-      } catch {
-        return url;
       }
+
+      if (!videoId || !/^[a-zA-Z0-9_-]{6,20}$/.test(videoId)) return "";
+      const embedUrl = new URL(`https://www.youtube.com/embed/${videoId}`);
+      embedUrl.searchParams.set("autoplay", "1");
+      embedUrl.searchParams.set("rel", "0");
+      return embedUrl.toString();
     }
+
     if (type === "vimeo") {
-      try {
-        const parsed = new URL(url);
-        const id = parsed.pathname.split("/").filter(Boolean).pop();
-        if (id && !parsed.hostname.includes("player.vimeo.com")) {
-          return `https://player.vimeo.com/video/${id}?autoplay=1`;
-        }
-      } catch {
-        return url;
+      const isPlayerHost = host === "player.vimeo.com";
+      const isVimeoHost = host === "vimeo.com" || host === "www.vimeo.com";
+      if (!isPlayerHost && !isVimeoHost) return "";
+
+      const parts = parsed.pathname.split("/").filter(Boolean);
+      if (isPlayerHost && parts[0] === "video" && /^\d+$/.test(parts[1] || "")) {
+        const embedUrl = new URL(`https://player.vimeo.com/video/${parts[1]}`);
+        const hash = parsed.searchParams.get("h");
+        if (hash) embedUrl.searchParams.set("h", hash);
+        embedUrl.searchParams.set("autoplay", "1");
+        return embedUrl.toString();
       }
+
+      if (isVimeoHost) {
+        const idIndex = parts.findIndex((segment) => /^\d+$/.test(segment));
+        if (idIndex === -1) return "";
+        const videoId = parts[idIndex];
+        const maybeHash = parts[idIndex + 1];
+        const embedUrl = new URL(`https://player.vimeo.com/video/${videoId}`);
+        if (maybeHash && /^[a-zA-Z0-9]+$/.test(maybeHash)) {
+          embedUrl.searchParams.set("h", maybeHash);
+        }
+        embedUrl.searchParams.set("autoplay", "1");
+        return embedUrl.toString();
+      }
+      return "";
     }
-    return url;
+
+    return "";
   }
 
   // ---------- Text bindings ----------
@@ -129,7 +208,49 @@
     }
   }
 
+  function isLiveSubmissionConfigured() {
+    const notif = config.notifications || { mode: "demo" };
+    if (notif.mode === "web3forms") return Boolean(String(notif.accessKey || "").trim());
+    if (notif.mode === "formspree") return Boolean(String(notif.endpoint || "").trim());
+    if (notif.mode === "mailto") {
+      const to = String(notif.recipientLabel || (config.contact && config.contact.email) || "").trim();
+      return to.includes("@");
+    }
+    return false;
+  }
+
+  // ---------- Footer Contact Details ----------
+  function renderFooterContact() {
+    const brand = document.querySelector(".footer-brand");
+    const c = config.contact || {};
+    if (!brand || brand.querySelector(".footer-contact")) return;
+
+    const parts = [];
+    const email = String(c.email || "").trim();
+    if (email.includes("@")) {
+      parts.push(`<a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a>`);
+    }
+    const phone = String(c.phone || "").trim();
+    const phoneDigits = phone.replace(/\D/g, "");
+    if (phoneDigits.length >= 7) {
+      parts.push(`<a href="tel:${phoneDigits.length === 10 ? "+1" : ""}${phoneDigits}">${escapeHtml(phone)}</a>`);
+    }
+    if (!parts.length) return;
+
+    const p = document.createElement("p");
+    p.className = "footer-contact";
+    p.innerHTML = parts.join(` <span aria-hidden="true">·</span> `);
+    brand.appendChild(p);
+  }
+
   // ---------- Gallery ----------
+  function getRealPhotoIndexes() {
+    if (!Array.isArray(config.photos)) return [];
+    return config.photos
+      .map((photo, index) => (photo && photo.src ? index : -1))
+      .filter((index) => index !== -1);
+  }
+
   function renderGallery() {
     const grid = $("gallery-grid");
     if (!grid || !Array.isArray(config.photos)) return;
@@ -137,25 +258,27 @@
     grid.innerHTML = config.photos
       .map((photo, index) => {
         const isPlaceholder = !photo.src;
-        const inner = isPlaceholder
-          ? `
-            <div class="media-placeholder media-placeholder--light">
-              <span class="placeholder-icon">${cameraIconSvg()}</span>
-              <span class="placeholder-title">${escapeHtml(photo.caption || "Photo Coming Soon")}</span>
-              <span class="placeholder-sub">${escapeHtml(photo.placeholderSub || "Coming soon")}</span>
+        if (isPlaceholder) {
+          return `
+            <div class="gallery-item is-placeholder">
+              <div class="media-placeholder media-placeholder--light">
+                <span class="placeholder-icon">${cameraIconSvg()}</span>
+                <span class="placeholder-title">${escapeHtml(photo.caption || "Photo Coming Soon")}</span>
+                <span class="placeholder-sub">${escapeHtml(photo.placeholderSub || "Coming soon")}</span>
+              </div>
             </div>
-          `
-          : `<img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.alt || photo.caption || "")}" loading="lazy" />`;
+          `;
+        }
 
         return `
           <button
             type="button"
-            class="gallery-item ${isPlaceholder ? "is-placeholder" : ""}"
+            class="gallery-item"
             data-photo-index="${index}"
             aria-label="View ${escapeHtml(photo.caption || `photo ${index + 1}`)}"
           >
-            ${inner}
-            ${isPlaceholder ? "" : `<span class="gallery-caption-bar">${escapeHtml(photo.caption || "")}</span>`}
+            <img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.alt || photo.caption || "")}" loading="lazy" />
+            <span class="gallery-caption-bar">${escapeHtml(photo.caption || "")}</span>
           </button>
         `;
       })
@@ -169,45 +292,100 @@
   }
 
   // ---------- Lightbox ----------
+  function stepLightbox(delta) {
+    const realIndexes = getRealPhotoIndexes();
+    if (realIndexes.length <= 1) return;
+    const pos = realIndexes.indexOf(currentPhotoIndex);
+    const nextPos = pos === -1 ? 0 : (pos + delta + realIndexes.length) % realIndexes.length;
+    currentPhotoIndex = realIndexes[nextPos];
+    updateLightboxView();
+  }
+
   function updateLightboxView() {
     const stage = $("lightbox-stage");
     const caption = $("lightbox-caption");
+    const prev = $("lightbox-prev");
+    const next = $("lightbox-next");
     const photo = config.photos[currentPhotoIndex];
-    if (!stage || !caption || !photo) return;
+    if (!stage || !caption || !photo || !photo.src) return;
 
-    if (photo.src) {
-      stage.innerHTML = `<img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.alt || photo.caption || "")}" />`;
+    const realIndexes = getRealPhotoIndexes();
+    const showArrows = realIndexes.length > 1;
+    if (prev) prev.hidden = !showArrows;
+    if (next) next.hidden = !showArrows;
+
+    const position = Math.max(1, realIndexes.indexOf(currentPhotoIndex) + 1);
+    stage.innerHTML = `<img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.alt || photo.caption || "")}" />`;
+    caption.textContent = `${photo.caption || "Photo"} (${position} of ${realIndexes.length || 1})`;
+  }
+
+  // ---------- Modal Focus Management ----------
+  function getPageLandmarks() {
+    return Array.from(document.querySelectorAll("header, main, footer"));
+  }
+
+  function setBackgroundInert(inert) {
+    getPageLandmarks().forEach((el) => {
+      if ("inert" in el) {
+        el.inert = inert;
+      } else if (inert) {
+        el.setAttribute("aria-hidden", "true");
+      } else {
+        el.removeAttribute("aria-hidden");
+      }
+    });
+  }
+
+  function getFocusableElements(container) {
+    if (!container) return [];
+    const selector =
+      'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), iframe, video[controls], [tabindex]:not([tabindex="-1"])';
+    return Array.from(container.querySelectorAll(selector)).filter((el) => {
+      const style = window.getComputedStyle(el);
+      return style.display !== "none" && style.visibility !== "hidden" && !el.hidden;
+    });
+  }
+
+  function showModal(modalId) {
+    const modal = $(modalId);
+    if (!modal) return;
+    lastFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    activeModalId = modalId;
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    setBackgroundInert(true);
+
+    const closeBtn = modal.querySelector(".modal-close");
+    if (closeBtn instanceof HTMLElement) {
+      closeBtn.focus();
     } else {
-      stage.innerHTML = `
-        <div class="media-placeholder media-placeholder--hero">
-          <span class="placeholder-icon">${cameraIconSvg()}</span>
-          <span class="placeholder-title">${escapeHtml(photo.caption || "Photo Coming Soon")}</span>
-          <span class="placeholder-sub">${escapeHtml(photo.placeholderSub || "Performance photo coming soon.")}</span>
-        </div>
-      `;
+      const focusable = getFocusableElements(modal);
+      if (focusable[0]) focusable[0].focus();
     }
-    caption.textContent = `${photo.caption || "Photo"} (${currentPhotoIndex + 1} of ${config.photos.length})`;
   }
 
   function openLightbox(index) {
     currentPhotoIndex = index;
     updateLightboxView();
-    const modal = $("lightbox-modal");
-    if (modal) {
-      modal.hidden = false;
-      document.body.style.overflow = "hidden";
-    }
+    showModal("lightbox-modal");
   }
 
   function closeModal(which) {
-    const modal = $(which === "lightbox" ? "lightbox-modal" : "video-modal");
-    if (!modal) return;
+    const modalId = which === "lightbox" ? "lightbox-modal" : "video-modal";
+    const modal = $(modalId);
+    if (!modal || modal.hidden) return;
     modal.hidden = true;
+    activeModalId = null;
     document.body.style.overflow = "";
+    setBackgroundInert(false);
     if (which === "video") {
       const stage = $("video-stage");
       if (stage) stage.innerHTML = "";
     }
+    if (lastFocusedElement && lastFocusedElement.isConnected) {
+      lastFocusedElement.focus();
+    }
+    lastFocusedElement = null;
   }
 
   function bindModals() {
@@ -218,16 +396,38 @@
     const prev = $("lightbox-prev");
     const next = $("lightbox-next");
     if (prev) {
-      prev.addEventListener("click", () => {
-        currentPhotoIndex = (currentPhotoIndex - 1 + config.photos.length) % config.photos.length;
-        updateLightboxView();
-      });
+      prev.addEventListener("click", () => stepLightbox(-1));
     }
     if (next) {
-      next.addEventListener("click", () => {
-        currentPhotoIndex = (currentPhotoIndex + 1) % config.photos.length;
-        updateLightboxView();
-      });
+      next.addEventListener("click", () => stepLightbox(1));
+    }
+
+    // Touch swipe support on mobile lightbox
+    const lightboxStage = $("lightbox-stage");
+    if (lightboxStage) {
+      let touchStartX = 0;
+      let touchStartY = 0;
+      lightboxStage.addEventListener(
+        "touchstart",
+        (e) => {
+          if (!e.touches.length) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        },
+        { passive: true }
+      );
+      lightboxStage.addEventListener(
+        "touchend",
+        (e) => {
+          if (!e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            stepLightbox(dx < 0 ? 1 : -1);
+          }
+        },
+        { passive: true }
+      );
     }
 
     document.addEventListener("keydown", (e) => {
@@ -235,15 +435,35 @@
       const vm = $("video-modal");
       const lightboxOpen = Boolean(lb && !lb.hidden);
       const videoOpen = Boolean(vm && !vm.hidden);
+      if (!lightboxOpen && !videoOpen) return;
+
       if (e.key === "Escape") {
+        e.preventDefault();
         if (lightboxOpen) closeModal("lightbox");
         if (videoOpen) closeModal("video");
-      } else if (lightboxOpen && e.key === "ArrowLeft") {
-        currentPhotoIndex = (currentPhotoIndex - 1 + config.photos.length) % config.photos.length;
-        updateLightboxView();
+        return;
+      }
+
+      if (e.key === "Tab" && activeModalId) {
+        const modal = $(activeModalId);
+        const focusable = getFocusableElements(modal);
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+        return;
+      }
+
+      if (lightboxOpen && e.key === "ArrowLeft") {
+        stepLightbox(-1);
       } else if (lightboxOpen && e.key === "ArrowRight") {
-        currentPhotoIndex = (currentPhotoIndex + 1) % config.photos.length;
-        updateLightboxView();
+        stepLightbox(1);
       }
     });
   }
@@ -259,6 +479,7 @@
 
     grid.innerHTML = items
       .map((vid, index) => {
+        const isPlaceholder = !vid || vid.type === "placeholder" || !vid.url;
         const thumbContent = vid.thumbnail
           ? `<img src="${escapeHtml(vid.thumbnail)}" alt="${escapeHtml(vid.title)}" loading="lazy" />`
           : `
@@ -267,8 +488,9 @@
             </div>
           `;
 
-        return `
-          <article class="video-card">
+        const mediaBlock = isPlaceholder
+          ? `<div class="video-thumb-placeholder" aria-hidden="true">${thumbContent}</div>`
+          : `
             <button
               type="button"
               class="video-thumb-btn"
@@ -278,6 +500,11 @@
               ${thumbContent}
               <span class="play-badge">${playIconSvg()}</span>
             </button>
+          `;
+
+        return `
+          <article class="video-card${isPlaceholder ? " is-placeholder" : ""}">
+            ${mediaBlock}
             <div class="video-body">
               <span class="video-meta">${escapeHtml(vid.label || "Performance")}</span>
               <h3>${escapeHtml(vid.title)}</h3>
@@ -311,14 +538,25 @@
       `;
     } else if ((vid.type === "youtube" || vid.type === "vimeo") && vid.url) {
       const embedUrl = toVideoEmbedUrl(vid.type, vid.url);
-      stage.innerHTML = `
-        <iframe
-          src="${escapeHtml(embedUrl)}"
-          title="${escapeHtml(vid.title)}"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowfullscreen
-        ></iframe>
-      `;
+      if (embedUrl) {
+        stage.innerHTML = `
+          <iframe
+            src="${escapeHtml(embedUrl)}"
+            title="${escapeHtml(vid.title)}"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        `;
+      } else {
+        stage.innerHTML = `
+          <div class="media-placeholder media-placeholder--video">
+            <span class="placeholder-icon">${playIconSvg()}</span>
+            <span class="placeholder-title">Video Unavailable</span>
+            <span class="placeholder-sub">This recording link could not be embedded right now.</span>
+          </div>
+        `;
+      }
     } else {
       stage.innerHTML = `
         <div class="media-placeholder media-placeholder--video">
@@ -329,13 +567,91 @@
       `;
     }
 
-    title.textContent = vid.title || "";
-    desc.textContent = vid.description || "";
-    modal.hidden = false;
-    document.body.style.overflow = "hidden";
+    if (title) title.textContent = vid.title || "";
+    if (desc) desc.textContent = vid.description || "";
+    showModal("video-modal");
   }
 
   // ---------- Rate Estimator ----------
+  function computeRateSummary(travelLabel, durationLabel) {
+    const calc = config.rateCalculator || {};
+    const basePrice = Number(calc.basePrice) || 250;
+    const travelOptions = Array.isArray(calc.travelOptions) ? calc.travelOptions : [];
+    const durationOptions = Array.isArray(calc.durationOptions) ? calc.durationOptions : [];
+
+    const tOpt = travelOptions.find((opt) => opt.label === travelLabel) || null;
+    const dOpt = durationOptions.find((opt) => opt.label === durationLabel) || null;
+
+    if (!tOpt || !dOpt) return null;
+    if (tOpt.extra === null || dOpt.extra === null) {
+      return {
+        isCustom: true,
+        basePrice,
+        travelExtra: tOpt.extra,
+        durationExtra: dOpt.extra,
+        totalText: "Custom Quote",
+      };
+    }
+    const total = basePrice + tOpt.extra + dOpt.extra;
+    return {
+      isCustom: false,
+      basePrice,
+      travelExtra: tOpt.extra,
+      durationExtra: dOpt.extra,
+      total,
+      totalText: `$${total}`,
+    };
+  }
+
+  function syncBookingEstimateBanner() {
+    const banner = $("booking-estimate-banner");
+    const valueEl = $("booking-estimate-value");
+    const hiddenInput = $("book-estimated-total");
+    const travelSelect = $("book-travel");
+    const durationSelect = $("book-duration");
+    if (!banner || !valueEl || !hiddenInput || !travelSelect || !durationSelect) return;
+
+    const summary = computeRateSummary(travelSelect.value, durationSelect.value);
+    if (!summary) {
+      banner.hidden = true;
+      hiddenInput.value = "";
+      return;
+    }
+
+    banner.hidden = false;
+    valueEl.textContent = summary.isCustom ? "Custom Quote" : summary.totalText;
+    hiddenInput.value = summary.totalText;
+  }
+
+  function populateBookingRateOptions() {
+    const calc = config.rateCalculator || {};
+    const travelOptions = Array.isArray(calc.travelOptions) ? calc.travelOptions : [];
+    const durationOptions = Array.isArray(calc.durationOptions) ? calc.durationOptions : [];
+
+    const travelSelect = $("book-travel");
+    if (travelSelect && travelOptions.length) {
+      travelSelect.innerHTML = [
+        `<option value="">Not sure yet</option>`,
+        ...travelOptions.map(
+          (opt) => `<option value="${escapeHtml(opt.label)}">${escapeHtml(opt.label)}</option>`
+        ),
+      ].join("");
+      travelSelect.addEventListener("change", syncBookingEstimateBanner);
+    }
+
+    const durationSelect = $("book-duration");
+    if (durationSelect && durationOptions.length) {
+      durationSelect.innerHTML = durationOptions
+        .map(
+          (opt, idx) =>
+            `<option value="${escapeHtml(opt.label)}"${idx === 0 ? " selected" : ""}>${escapeHtml(opt.label)}</option>`
+        )
+        .join("");
+      durationSelect.addEventListener("change", syncBookingEstimateBanner);
+    }
+
+    syncBookingEstimateBanner();
+  }
   function renderRates() {
     const container = $("rate-estimator");
     const calc = config.rateCalculator;
@@ -446,20 +762,28 @@
 
     if (bookBtn) {
       bookBtn.addEventListener("click", () => {
+        const selectedTravel = travelOptions[Number(travelSelect && travelSelect.value)];
         const selectedDuration = durationOptions[Number(durationSelect && durationSelect.value)];
+        const travelInput = $("book-travel");
         const durationInput = $("book-duration");
-        if (durationInput && selectedDuration) {
-          const targetVal = selectedDuration.extra === null ? "Other" : selectedDuration.label;
-          if ([...durationInput.options].some((o) => o.value === targetVal)) {
-            durationInput.value = targetVal;
+
+        if (travelInput && selectedTravel) {
+          if ([...travelInput.options].some((o) => o.value === selectedTravel.label)) {
+            travelInput.value = selectedTravel.label;
           }
         }
+        if (durationInput && selectedDuration) {
+          if ([...durationInput.options].some((o) => o.value === selectedDuration.label)) {
+            durationInput.value = selectedDuration.label;
+          }
+        }
+        syncBookingEstimateBanner();
         switchTab("booking");
         resetFormVisibility();
         const bookForm = $("book-form");
-        if (bookForm) bookForm.scrollIntoView({ behavior: "smooth" });
+        if (bookForm) bookForm.scrollIntoView({ behavior: scrollBehavior() });
         const nameInput = $("book-name");
-        if (nameInput) setTimeout(() => nameInput.focus(), 450);
+        if (nameInput) setTimeout(() => nameInput.focus(), prefersReducedMotion() ? 0 : 450);
       });
     }
   }
@@ -493,20 +817,16 @@
         </div>
         <div class="contact-row">
           <span class="contact-label">Travel</span>
-          <span class="contact-value" style="font-weight:500;color:var(--ink-muted)">${escapeHtml(c.travelNote || "")}</span>
+          <span class="contact-value contact-value--muted">${escapeHtml(c.travelNote || "")}</span>
         </div>
       `;
     }
 
-    const isLocalPreview =
-      window.location.hostname === "localhost" ||
-      window.location.hostname === "127.0.0.1" ||
-      window.location.search.includes("demo=1");
-
     const statusBox = $("notification-status-box");
     const mode = (config.notifications && config.notifications.mode) || "demo";
+    const isLive = isLiveSubmissionConfigured();
     if (statusBox) {
-      if (mode === "demo") {
+      if (!isLive) {
         statusBox.innerHTML = `
           <strong>Online Booking Coming Soon:</strong> Direct email submission is being finalized. Please check back shortly to send your request right here.
         `;
@@ -522,7 +842,7 @@
       }
     }
 
-    if (mode === "demo" && isLocalPreview) {
+    if (!isLive && isLocalPreviewMode()) {
       renderDemoInbox();
     }
   }
@@ -531,14 +851,16 @@
     const url = (config.bookingEmbedUrl || "").trim();
     const wrap = $("calendar-embed-wrap");
     const container = $("calendar-embed");
-    if (!url || !wrap || !container) return;
+    if (!url || !isSafeHttpsUrl(url) || !wrap || !container) return;
 
     wrap.hidden = false;
     container.innerHTML = `
       <iframe
+        class="calendar-embed-frame"
         src="${escapeHtml(url)}"
         title="Schedule a time with Orin the Piper"
-        style="width:100%;min-height:660px;border:0;border-radius:12px;background:#fff;"
+        loading="lazy"
+        referrerpolicy="strict-origin-when-cross-origin"
       ></iframe>
     `;
   }
@@ -555,16 +877,12 @@
   function saveDemoRequest(entry) {
     const items = getDemoRequests();
     items.unshift(entry);
-    localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(items.slice(0, 10)));
+    try {
+      localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(items.slice(0, 10)));
+    } catch {
+      // Ignore storage errors (private browsing, quota exceeded, etc.)
+    }
     renderDemoInbox();
-  }
-
-  function isLocalPreviewMode() {
-    return (
-      window.location.hostname === "localhost" ||
-      window.location.hostname === "127.0.0.1" ||
-      window.location.search.includes("demo=1")
-    );
   }
 
   function renderDemoInbox() {
@@ -589,7 +907,7 @@
         (item) => `
           <li class="demo-inbox-item">
             <strong>${escapeHtml(item.type === "booking" ? "Booking Request" : "Message")}</strong> · ${escapeHtml(item.name)}<br />
-            <span style="color:var(--ink-muted)">
+            <span class="demo-inbox-meta">
               ${escapeHtml(item.email)}
               ${item.eventDate ? ` · ${escapeHtml(item.eventDate)} ${escapeHtml(item.eventTime || "")}` : ""}
               ${item.subject ? ` · ${escapeHtml(item.subject)}` : ""}
@@ -634,16 +952,48 @@
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   }
 
-  function showError(el, message) {
-    if (!el) return;
-    el.textContent = message;
-    el.hidden = false;
+  function isValidPhone(phone) {
+    if (!phone) return true;
+    if (!/^[0-9+\-().\s]+(?:\s*(?:x|ext\.?)\s*\d{1,5})?$/i.test(phone)) return false;
+    const digits = phone.replace(/(?:x|ext\.?)\s*\d{1,5}$/i, "").replace(/\D/g, "");
+    return digits.length >= 7 && digits.length <= 15;
   }
 
-  function clearError(el) {
-    if (!el) return;
-    el.textContent = "";
-    el.hidden = true;
+  function clearFieldErrors(form) {
+    if (!form) return;
+    form.querySelectorAll("[aria-invalid]").forEach((el) => {
+      el.removeAttribute("aria-invalid");
+      el.removeAttribute("aria-describedby");
+    });
+  }
+
+  function markInvalidFields(fields, errorId) {
+    let first = null;
+    fields.forEach((field) => {
+      if (!field) return;
+      field.setAttribute("aria-invalid", "true");
+      if (errorId) field.setAttribute("aria-describedby", errorId);
+      if (!first) first = field;
+    });
+    if (first && typeof first.focus === "function") first.focus();
+  }
+
+  function showError(el, message, fields) {
+    if (el) {
+      el.textContent = message;
+      el.hidden = false;
+    }
+    if (Array.isArray(fields) && fields.length) {
+      markInvalidFields(fields, el ? el.id : "");
+    }
+  }
+
+  function clearError(el, form) {
+    if (el) {
+      el.textContent = "";
+      el.hidden = true;
+    }
+    if (form) clearFieldErrors(form);
   }
 
   function formatNotificationPreview(payload) {
@@ -660,8 +1010,9 @@
     if (payload.phone) lines.push(`PHONE: ${payload.phone}`);
     if (payload.type === "booking") {
       lines.push(`EVENT: ${payload.eventType}`);
-      if (payload.package) lines.push(`PACKAGE: ${payload.package}`);
       lines.push(`WHEN: ${payload.eventDate} at ${payload.eventTime} (${payload.duration})`);
+      if (payload.travelTime) lines.push(`TRAVEL TIME: ${payload.travelTime}`);
+      if (payload.estimatedTotal) lines.push(`ESTIMATED QUOTE: ${payload.estimatedTotal}`);
       lines.push(`LOCATION: ${payload.location}`);
       if (payload.notes) lines.push(`NOTES: ${payload.notes}`);
     } else {
@@ -684,6 +1035,8 @@
       bodyLines.push(`Date: ${payload.eventDate}`);
       bodyLines.push(`Start Time: ${payload.eventTime}`);
       if (payload.duration) bodyLines.push(`Duration: ${payload.duration}`);
+      if (payload.travelTime) bodyLines.push(`Estimated Travel Time: ${payload.travelTime}`);
+      if (payload.estimatedTotal) bodyLines.push(`Estimated Quote: ${payload.estimatedTotal}`);
       bodyLines.push(`Venue / City: ${payload.location}`);
       if (payload.notes) {
         bodyLines.push("");
@@ -709,7 +1062,7 @@
       return { ok: true, mode: "mailto", mailtoUrl };
     }
 
-    if (notif.mode === "demo") {
+    if (notif.mode === "demo" || (notif.mode === "web3forms" && !String(notif.accessKey || "").trim())) {
       saveDemoRequest(payload);
       return { ok: true, mode: "demo" };
     }
@@ -734,40 +1087,27 @@
     }
 
     if (notif.mode === "web3forms") {
-      if (!notif.accessKey) {
-        throw new Error("Web3Forms accessKey is missing in js/config.js.");
-      }
+      const web3Payload = {
+        access_key: String(notif.accessKey).trim(),
+        subject:
+          payload.type === "booking"
+            ? `Orin the Piper — Booking Request: ${payload.eventType} (${payload.eventDate})`
+            : `Orin the Piper — Message: ${payload.subject}`,
+        from_name: "Orin the Piper Website",
+        replyto: payload.email,
+        botcheck: "",
+        ...payload,
+      };
       const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          access_key: notif.accessKey,
-          subject:
-            payload.type === "booking"
-              ? `Orin the Piper — Booking Request (${payload.eventDate})`
-              : `Orin the Piper — Message: ${payload.subject}`,
-          from_name: payload.name,
-          ...payload,
-        }),
+        body: JSON.stringify(web3Payload),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) {
         throw new Error(data.message || "Unable to send right now. Please try again.");
       }
       return { ok: true, mode: "web3forms" };
-    }
-
-    if (notif.mode === "php") {
-      const res = await fetch(notif.phpEndpoint || "contact.php", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || "Unable to send right now. Please try again or email Orin directly.");
-      }
-      return { ok: true, mode: "php" };
     }
 
     throw new Error(`Unknown notifications.mode: ${notif.mode}`);
@@ -798,14 +1138,10 @@
       preview.textContent = formatNotificationPreview(payload);
       preview.hidden = false;
     } else if (mode === "demo") {
-      const isLocalPreview =
-        window.location.hostname === "localhost" ||
-        window.location.hostname === "127.0.0.1" ||
-        window.location.search.includes("demo=1");
       title.textContent = "Online Booking Coming Soon";
       msg.textContent =
         "Thank you for your interest! Direct email submission is currently being finalized, so this request was not sent yet. Please check back soon to reach Orin.";
-      if (isLocalPreview) {
+      if (isLocalPreviewMode()) {
         preview.textContent = formatNotificationPreview(payload);
         preview.hidden = false;
       } else {
@@ -818,13 +1154,19 @@
     }
 
     confirm.hidden = false;
-    confirm.scrollIntoView({ behavior: "smooth", block: "center" });
+    confirm.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
+    if (title) {
+      title.setAttribute("tabindex", "-1");
+      title.focus({ preventScroll: true });
+    }
   }
 
   function bindForms() {
     const bookingForm = $("panel-booking");
     const contactForm = $("panel-contact");
     if (!bookingForm || !contactForm) return;
+
+    populateBookingRateOptions();
 
     const toggleBtn = $("form-mode-toggle");
     if (toggleBtn) {
@@ -838,6 +1180,9 @@
       resetBtn.addEventListener("click", () => {
         bookingForm.reset();
         contactForm.reset();
+        clearError($("booking-error"), bookingForm);
+        clearError($("contact-error"), contactForm);
+        syncBookingEstimateBanner();
         resetFormVisibility();
       });
     }
@@ -845,17 +1190,36 @@
     const clearBtn = $("clear-demo-requests");
     if (clearBtn) {
       clearBtn.addEventListener("click", () => {
-        localStorage.removeItem(DEMO_STORAGE_KEY);
+        try {
+          localStorage.removeItem(DEMO_STORAGE_KEY);
+        } catch {
+          // Ignore storage errors
+        }
         renderDemoInbox();
       });
     }
 
-    // Set min date on booking date picker to today
+    [bookingForm, contactForm].forEach((form) => {
+      form.addEventListener("input", (e) => {
+        const target = e.target;
+        if (target instanceof HTMLElement && target.hasAttribute("aria-invalid")) {
+          target.removeAttribute("aria-invalid");
+          target.removeAttribute("aria-describedby");
+        }
+      });
+      form.addEventListener("change", (e) => {
+        const target = e.target;
+        if (target instanceof HTMLElement && target.hasAttribute("aria-invalid")) {
+          target.removeAttribute("aria-invalid");
+          target.removeAttribute("aria-describedby");
+        }
+      });
+    });
+
+    // Set min date on booking date picker to local today (not UTC)
     const dateInput = $("book-date");
     if (dateInput) {
-      const today = new Date();
-      const iso = today.toISOString().split("T")[0];
-      dateInput.min = iso;
+      dateInput.min = getLocalTodayIso();
     }
 
     // Support URL query param like booking.html?tab=contact
@@ -869,10 +1233,10 @@
       e.preventDefault();
       const errEl = $("booking-error");
       const btn = $("booking-submit");
-      clearError(errEl);
+      clearError(errEl, bookingForm);
 
       const formData = new FormData(bookingForm);
-      if (String(formData.get("website") || "").trim()) return; // honeypot
+      if (String(formData.get("website") || "").trim() || formData.get("botcheck")) return; // honeypot
 
       const payload = {
         type: "booking",
@@ -882,17 +1246,32 @@
         eventType: String(formData.get("eventType") || "").trim(),
         eventDate: String(formData.get("eventDate") || "").trim(),
         eventTime: String(formData.get("eventTime") || "").trim(),
+        travelTime: String(formData.get("travelTime") || "").trim(),
         duration: String(formData.get("duration") || "").trim(),
+        estimatedTotal: String(formData.get("estimatedTotal") || "").trim(),
         location: String(formData.get("location") || "").trim(),
         notes: String(formData.get("notes") || "").trim(),
         submittedAt: new Date().toISOString(),
       };
 
-      if (!payload.name || !payload.email || !payload.eventType || !payload.eventDate || !payload.eventTime || !payload.location) {
-        return showError(errEl, "Please fill out all required fields marked with *.");
+      const missing = [];
+      if (!payload.name) missing.push($("book-name"));
+      if (!payload.email) missing.push($("book-email"));
+      if (!payload.eventType) missing.push($("book-event-type"));
+      if (!payload.eventDate) missing.push($("book-date"));
+      if (!payload.eventTime) missing.push($("book-time"));
+      if (!payload.location) missing.push($("book-location"));
+      if (missing.length) {
+        return showError(errEl, "Please fill out all required fields marked with *.", missing);
       }
       if (!isValidEmail(payload.email)) {
-        return showError(errEl, "Please enter a valid email address.");
+        return showError(errEl, "Please enter a valid email address.", [$("book-email")]);
+      }
+      if (!isValidPhone(payload.phone)) {
+        return showError(errEl, "Please enter a valid phone number (7–15 digits).", [$("book-phone")]);
+      }
+      if (payload.eventDate < getLocalTodayIso()) {
+        return showError(errEl, "Please choose today or a future date for your event.", [$("book-date")]);
       }
 
       btn.disabled = true;
@@ -913,10 +1292,10 @@
       e.preventDefault();
       const errEl = $("contact-error");
       const btn = $("contact-submit");
-      clearError(errEl);
+      clearError(errEl, contactForm);
 
       const formData = new FormData(contactForm);
-      if (String(formData.get("website") || "").trim()) return; // honeypot
+      if (String(formData.get("website") || "").trim() || formData.get("botcheck")) return; // honeypot
 
       const payload = {
         type: "contact",
@@ -928,11 +1307,19 @@
         submittedAt: new Date().toISOString(),
       };
 
-      if (!payload.name || !payload.email || !payload.subject || !payload.message) {
-        return showError(errEl, "Please fill out all required fields marked with *.");
+      const missing = [];
+      if (!payload.name) missing.push($("contact-name"));
+      if (!payload.email) missing.push($("contact-email"));
+      if (!payload.subject) missing.push($("contact-subject"));
+      if (!payload.message) missing.push($("contact-message"));
+      if (missing.length) {
+        return showError(errEl, "Please fill out all required fields marked with *.", missing);
       }
       if (!isValidEmail(payload.email)) {
-        return showError(errEl, "Please enter a valid email address.");
+        return showError(errEl, "Please enter a valid email address.", [$("contact-email")]);
+      }
+      if (!isValidPhone(payload.phone)) {
+        return showError(errEl, "Please enter a valid phone number (7–15 digits).", [$("contact-phone")]);
       }
 
       btn.disabled = true;
@@ -964,15 +1351,29 @@
     );
 
     if (toggle && nav) {
+      function closeMobileNav(returnFocus) {
+        if (!nav.classList.contains("is-open")) return;
+        nav.classList.remove("is-open");
+        toggle.setAttribute("aria-expanded", "false");
+        if (returnFocus) toggle.focus();
+      }
+
       toggle.addEventListener("click", () => {
         const open = nav.classList.toggle("is-open");
         toggle.setAttribute("aria-expanded", String(open));
       });
       nav.querySelectorAll("a").forEach((link) => {
-        link.addEventListener("click", () => {
-          nav.classList.remove("is-open");
-          toggle.setAttribute("aria-expanded", "false");
-        });
+        link.addEventListener("click", () => closeMobileNav(false));
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeMobileNav(true);
+      });
+      document.addEventListener("click", (e) => {
+        if (!nav.classList.contains("is-open")) return;
+        const target = e.target;
+        if (target instanceof Node && !nav.contains(target) && !toggle.contains(target)) {
+          closeMobileNav(false);
+        }
       });
     }
   }
@@ -1025,6 +1426,7 @@
   renderVideos();
   renderRates();
   renderContactCard();
+  renderFooterContact();
   renderOptionalCalendarEmbed();
   bindModals();
   bindForms();

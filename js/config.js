@@ -226,15 +226,16 @@ window.SITE_CONFIG = {
    *     No backend required. Get a free key at https://web3forms.com and set
    *     `accessKey` below (endpoint is filled automatically).
    *
-   *   mode: "php"
-   *     For SiteGround hosting. Uses contact.php included in this folder.
-   *     Update `$toEmail` inside contact.php with Orin's email address.
+   *   (This site is hosted on GitHub Pages, which only serves static files,
+   *   so PHP mail handlers are not used.)
    */
   notifications: {
-    mode: "demo", // "demo" | "web3forms" | "formspree" | "php" | "mailto"
+    mode: "web3forms", // "web3forms" | "formspree" | "demo" | "mailto"
     endpoint: "", // Used for "formspree" (e.g. "https://formspree.io/f/xxxxxxxx")
-    accessKey: "", // Used for "web3forms"
-    phpEndpoint: "contact.php", // Used for "php"
+    // TODO: Paste your Web3Forms access key from https://web3forms.com below.
+    // While empty, forms safely show "Online Booking Coming Soon" instead of erroring.
+    // Tip: In Web3Forms settings, restrict allowed domain to orinthepiper.com.
+    accessKey: "",
     recipientLabel: "orin@orinthepiper.com", // Replace once Orin chooses his email
   },
 

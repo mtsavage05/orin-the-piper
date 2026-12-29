@@ -3,18 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Booking &amp; Rates | Orin the Piper</title>
+  <title>Booking &amp; Rates | Orin the Piper — Western IL &amp; Eastern IA Bagpiper</title>
   <meta
     name="description"
-    content="Estimate performance rates for Orin the Piper, request a booking date, or send a message about availability and song requests."
+    content="Estimate Highland bagpipe rates starting at $250 and request a booking date for weddings, memorials, graduations, and events in Western IL &amp; Eastern IA."
   />
-  <meta property="og:title" content="Booking & Rates | Orin the Piper" />
+  <link rel="canonical" href="https://orinthepiper.com/booking.html" />
+  <meta name="theme-color" content="#0077c8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#07131f" media="(prefers-color-scheme: dark)" />
+  <meta property="og:site_name" content="Orin the Piper" />
+  <meta property="og:title" content="Booking &amp; Rates | Orin the Piper — Western IL &amp; Eastern IA Bagpiper" />
   <meta
     property="og:description"
-    content="Transparent rates and easy booking requests for weddings, memorials, graduations, and events."
+    content="Transparent rates starting at $250 and easy booking requests for weddings, memorials, graduations, and events across Western Illinois and Eastern Iowa."
   />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://orinthepiper.com/booking.html" />
+  <meta property="og:image" content="https://orinthepiper.com/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Orin the Piper — Pipe Major and Highland Bagpiper serving Western Illinois and Eastern Iowa" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Booking &amp; Rates | Orin the Piper — Western IL &amp; Eastern IA Bagpiper" />
+  <meta
+    name="twitter:description"
+    content="Transparent rates starting at $250 and easy booking requests for weddings, memorials, graduations, and events across Western Illinois and Eastern Iowa."
+  />
+  <meta name="twitter:image" content="https://orinthepiper.com/assets/og-image.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -29,12 +44,12 @@
       document.documentElement.dataset.theme = savedTheme === "dark" || (!savedTheme && prefersDark) ? "dark" : "light";
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="styles.css" />
-  <link
-    rel="icon"
-    type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230077C8'/%3E%3Cpath d='M32 10 L50 32 L32 54 L14 32 Z' fill='none' stroke='%23FFFFFF' stroke-width='3'/%3E%3Ctext x='32' y='39' font-family='Georgia,serif' font-size='22' font-weight='bold' text-anchor='middle' fill='%23FFFFFF'%3EO%3C/text%3E%3C/svg%3E"
-  />
+  <link rel="stylesheet" href="styles.css?v=20261228" />
+  <link rel="icon" href="assets/icons/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="site.webmanifest" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -52,7 +67,7 @@
         </span>
         <span class="brand-text">
           <span class="brand-name" data-bind="brandName">Orin the Piper</span>
-          <span class="brand-sub" data-bind="tagline">Highland Bagpiper</span>
+          <span class="brand-sub" data-bind="tagline">Pipe Major · Highland Bagpiper</span>
         </span>
       </a>
 
@@ -187,10 +202,12 @@
               aria-labelledby="form-mode-title"
               novalidate
             >
-              <!-- Honeypot spam trap -->
+              <!-- Honeypot spam traps -->
               <div class="hp-field" aria-hidden="true">
-                <label for="book-company">Leave this field blank</label>
-                <input type="text" id="book-company" name="website" tabindex="-1" autocomplete="off" />
+                <label for="book-hp-url">Leave this field blank</label>
+                <input type="text" id="book-hp-url" name="website" tabindex="-1" autocomplete="new-password" data-1p-ignore="true" data-lpignore="true" />
+                <label for="book-botcheck">Leave this box unchecked</label>
+                <input type="checkbox" id="book-botcheck" name="botcheck" tabindex="-1" autocomplete="off" />
               </div>
 
               <div class="form-row">
@@ -222,7 +239,7 @@
                 </div>
               </div>
 
-              <div class="form-row form-row-3">
+              <div class="form-row">
                 <div class="field">
                   <label for="book-date">Event Date <span aria-hidden="true">*</span></label>
                   <input type="date" id="book-date" name="eventDate" required />
@@ -231,19 +248,29 @@
                   <label for="book-time">Start Time <span aria-hidden="true">*</span></label>
                   <input type="time" id="book-time" name="eventTime" required />
                 </div>
+              </div>
+
+              <div class="form-row">
                 <div class="field">
-                  <label for="book-duration">Duration</label>
-                  <select id="book-duration" name="duration">
-                    <option value="0–30 minutes" selected>0–30 minutes</option>
-                    <option value="31–45 minutes">31–45 minutes</option>
-                    <option value="46–60 minutes">46–60 minutes</option>
-                    <option value="61–75 minutes">61–75 minutes</option>
-                    <option value="76–90 minutes">76–90 minutes</option>
-                    <option value="91–105 minutes">91–105 minutes</option>
-                    <option value="106–120 minutes">106–120 minutes</option>
-                    <option value="Other">Other</option>
+                  <label for="book-travel">Estimated Drive Time (from Monmouth, IL)</label>
+                  <select id="book-travel" name="travelTime">
+                    <option value="" selected>Not sure yet</option>
                   </select>
                 </div>
+                <div class="field">
+                  <label for="book-duration">Performance Length</label>
+                  <select id="book-duration" name="duration">
+                    <option value="0–30 minutes" selected>0–30 minutes</option>
+                  </select>
+                </div>
+              </div>
+
+              <input type="hidden" id="book-estimated-total" name="estimatedTotal" value="" />
+              <div class="booking-estimate-banner" id="booking-estimate-banner" role="status" aria-live="polite" hidden>
+                <div>
+                  <strong>Estimated Quote: <span id="booking-estimate-value">$250</span></strong>
+                </div>
+                <span>Estimate only — confirmed upon contact</span>
               </div>
 
               <div class="field">
@@ -272,10 +299,12 @@
               hidden
               novalidate
             >
-              <!-- Honeypot spam trap -->
+              <!-- Honeypot spam traps -->
               <div class="hp-field" aria-hidden="true">
-                <label for="contact-company">Leave this field blank</label>
-                <input type="text" id="contact-company" name="website" tabindex="-1" autocomplete="off" />
+                <label for="contact-hp-url">Leave this field blank</label>
+                <input type="text" id="contact-hp-url" name="website" tabindex="-1" autocomplete="new-password" data-1p-ignore="true" data-lpignore="true" />
+                <label for="contact-botcheck">Leave this box unchecked</label>
+                <input type="checkbox" id="contact-botcheck" name="botcheck" tabindex="-1" autocomplete="off" />
               </div>
 
               <div class="form-row">
@@ -314,16 +343,16 @@
             </form>
 
             <!-- Confirmation View -->
-            <div class="form-confirmation" id="form-confirmation" hidden>
+            <div class="form-confirmation" id="form-confirmation" role="status" aria-live="polite" hidden>
               <div class="confirm-badge" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="20 6 9 17 4 12"></polyline>
                 </svg>
               </div>
-              <h3 id="confirm-title">Request Received</h3>
+              <h3 id="confirm-title" tabindex="-1">Request Received</h3>
               <p id="confirm-message"></p>
               <div class="confirm-preview" id="confirm-preview" hidden></div>
-              <div class="confirm-actions" style="display:flex;flex-wrap:wrap;gap:0.75rem;justify-content:center;margin-top:0.5rem;">
+              <div class="confirm-actions">
                 <a class="btn btn-primary" id="confirm-mailto-link" href="#" hidden>Open Email App</a>
                 <button type="button" class="btn btn-secondary" id="confirm-reset">Send Another Request</button>
               </div>
@@ -357,12 +386,12 @@
         <a href="booking.html">Booking</a>
       </div>
       <p class="footer-copy">
-        &copy; <span id="current-year"></span> <span data-bind="brandName">Orin the Piper</span>. All rights reserved.
+        &copy; <span id="current-year">2026</span> <span data-bind="brandName">Orin the Piper</span>. All rights reserved.
       </p>
     </div>
   </footer>
 
-  <script src="js/config.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/config.js?v=20261228"></script>
+  <script src="js/app.js?v=20261228"></script>
 </body>
 </html>
